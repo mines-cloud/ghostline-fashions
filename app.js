@@ -232,7 +232,7 @@ document.getElementById("productDetailContent").addEventListener("click",e=>{
   if(!id)return;
   const p=products.find(item=>String(item.id)===id);
   if(!p||Number(p.stock_quantity)<=0)return;
-  addProductToBag(p,document.getElementById("detailSize").value,document.getElementById("detailColour").value);
+  addProductToBag(p,document.getElementById("detailSize")?.value||null,document.getElementById("detailColour")?.value||null);
 });
 document.getElementById("cartItems").addEventListener("click",e=>{const key=e.target.dataset.remove;if(!key)return;cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);saveCart()});
 document.getElementById("filters").addEventListener("click",e=>{
