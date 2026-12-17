@@ -109,13 +109,13 @@ function renderFilters(){
   const filters = document.getElementById("filters");
   filters.innerHTML = `<button class="filter active" data-category="All">All pieces</button>` + categories.map(c => `<button class="filter" data-category="${c.id}">${c.name}</button>`).join("");
 }
+function optionPrice(product, option){const match=(product.variant_prices||[]).find(v=>v.label===option);return match?Number(match.price_ngn):Number(product.price_ngn)}
+function showPrice(target,price){target.innerHTML=`${money(price)} <small>Approx. ${usdApprox(price)} USD</small>`}
 function openProductDetails(productId){
-  const p = products.find(item => String(item.id) === String(productId));
-  if (!p) return;
-  const category = categories.find(c => c.id === p.category_id)?.name || "Ghostline collection";
-  const image = p.image_url || sampleImages[p.name] || "";
-  const content = document.getElementById("productDetailContent");
-  content.innerHTML = `<div class="detail-layout"><div class="detail-image"><img src="${image}" alt="${p.name}"></div><div class="detail-copy"><p class="eyebrow">${category}</p><h2 id="detailName">${p.name}</h2><p class="detail-price">${money(p.price_ngn)} <small>Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="detail-description">${p.description || "A considered piece from Ghostline Fashions. Thoughtfully selected to bring timeless style to your wardrobe."}</p><div class="detail-choice"><label for="detailSize">Choose size</label><select id="detailSize"><option value="">Select a size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div><div class="detail-choice"><label for="detailColour">Choose colour</label><select id="detailColour"><option value="">Select a colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div><p class="detail-stock">${Number(p.stock_quantity)>0 ? "In stock" : "Currently out of stock"}</p><button class="button button-dark detail-add" id="detailAddToBag" data-detail-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>Add to bag +</button></div></div>`;
+  const p=products.find(item=>String(item.id)===String(productId));if(!p)return;
+  const category=categories.find(c=>c.id===p.category_id)?.name||"Ghostline collection";const image=p.image_url||sampleImages[p.name]||"";const content=document.getElementById("productDetailContent");
+  const sizes=p.sizes||[],colours=p.colours||[];
+  content.innerHTML=`<div class="detail-layout"><div class="detail-image"><img src="${image}" alt="${p.name}"></div><div class="detail-copy"><p class="eyebrow">${category}</p><h2 id="detailName">${p.name}</h2><p class="detail-price" id="detailPrice">${money(p.price_ngn)} <small>Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="detail-description">${p.description||"A considered piece from Ghostline Fashions. Thoughtfully selected to bring timeless style to your wardrobe."}</p>${sizes.length?`<div class="detail-choice"><label for="detailSize">Choose size / option</label><select id="detailSize"><option value="">Select an option</option>${sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div>`:""}${colours.length?`<div class="detail-choice"><label for="detailColour">Choose colour</label><select id="detailColour"><option value="">Select a colour</option>${colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div>`:""}<p class="detail-stock">${Number(p.stock_quantity)>0?"In stock":"Currently out of stock"}</p><button class="button button-dark detail-add" id="detailAddToBag" data-detail-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>Add to bag +</button></div></div>`;
   const modal = document.getElementById("productDetailModal");
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
@@ -125,12 +125,12 @@ function closeProductDetails(){
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden","true");
 }
-function addProductToBag(product, size, colour){
-  if(!size || !colour){window.alert("Please choose a size and colour first.");return false;}
-  const key=[String(product.id),size,colour].join("|");
-  const found=cart.find(item=>item.cartKey===key);
-  if(found) found.quantity++;
-  else cart.push({...product,size,colour,cartKey:key,quantity:1});
+function addProductToBag(product,size,colour){
+  if((product.sizes||[]).length&&!size){window.alert("Please choose an option first.");return false;}
+  if((product.colours||[]).length&&!colour){window.alert("Please choose a colour first.");return false;}
+  const selectedPrice=optionPrice(product,size);const key=[String(product.id),size||"",colour||""].join("|");
+  const found=cart.find(item=>item.cartKey===key);if(found)found.quantity++;
+  else cart.push({...product,size:size||null,colour:colour||null,price:selectedPrice,cartKey:key,quantity:1});
   saveCart();
   closeProductDetails();
   openCart();
@@ -144,12 +144,12 @@ function renderProducts(){
     const searchable = [p.name, p.description, category?.name].filter(Boolean).join(" ").toLocaleLowerCase();
     return matchesCategory && (!term || searchable.includes(term));
   });
-  grid.innerHTML = shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url || sampleImages[p.name] || ""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p>${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options"><label>Size<select data-size-for="${p.id}"><option value="">Choose size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label><label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label></div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("") || "<p>New pieces are coming soon.</p>";
+  grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||"<p>New pieces are coming soon.</p>";
 }
 async function loadStoreProducts(){
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
     supabase.from("categories").select("id,name,slug").order("name"),
-    supabase.from("products").select("id,name,description,price_ngn,image_url,category_id,stock_quantity,is_active,sizes,colours").eq("is_active",true).order("created_at",{ascending:false})
+    supabase.from("products").select("id,name,description,price_ngn,image_url,category_id,stock_quantity,is_active,sizes,colours,variant_prices").eq("is_active",true).order("created_at",{ascending:false})
   ]);
   if(categoryError){console.error("Could not load store categories:",categoryError.message)}
   categories=categoryData||[];
@@ -212,6 +212,7 @@ function renderCart(){
   document.getElementById("cartSubtotal").textContent=money(cart.reduce((n,i)=>n+i.price*i.quantity,0));
   document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><div><strong>${i.name}</strong><p>${i.size||"Size not selected"} · ${i.colour||"Colour not selected"}</p><p>${money(i.price)} × ${i.quantity}</p></div><button data-remove="${i.cartKey||i.id}">Remove</button></div>`).join(""):"<p>Your bag is waiting for something special.</p>";
 }
+grid.addEventListener("change",e=>{const id=e.target.dataset.sizeFor;if(!id)return;const p=products.find(x=>String(x.id)===id);const display=grid.querySelector(`[data-price-for="${id}"]`);if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 grid.addEventListener("click",e=>{
   const detailId=e.target.closest("[data-details]")?.dataset.details;
   if(detailId){openProductDetails(detailId);return;}
@@ -223,6 +224,7 @@ grid.addEventListener("click",e=>{
   const colour=grid.querySelector(`[data-colour-for="${id}"]`)?.value;
   addProductToBag(p,size,colour);
 });
+document.getElementById("productDetailContent").addEventListener("change",e=>{if(e.target.id!=="detailSize")return;const id=document.querySelector("[data-detail-add]")?.dataset.detailAdd;const p=products.find(x=>String(x.id)===id);const display=document.getElementById("detailPrice");if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 document.getElementById("closeProductDetail").addEventListener("click",closeProductDetails);
 document.getElementById("productDetailModal").addEventListener("click",e=>{if(e.target.id==="productDetailModal")closeProductDetails();});
 document.getElementById("productDetailContent").addEventListener("click",e=>{
