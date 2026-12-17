@@ -92,17 +92,25 @@ supabase.auth.onAuthStateChange((_event, session) => {
   accountButton.textContent = session?.user?.email ? "My account · " + session.user.email : "My account";
 });
 
-const products = [
-  {id:1,name:"The Form Shirt",category:"Clothing",price:28500,image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80"},
-  {id:2,name:"Everyday Structure",category:"Clothing",price:42000,image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80"},
-  {id:3,name:"The Essential Tote",category:"Accessories",price:19500,image:"https://images.unsplash.com/photo-1590870488-2ee3c3d5c1a3?auto=format&fit=crop&w=700&q=80"},
-  {id:4,name:"Quiet Statement",category:"Accessories",price:16000,image:"https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&w=700&q=80"}
-];
+const sampleImages = {
+  "Men's Jalabia": "https://www.habeebat.com/wp-content/uploads/2022/12/Bayan-1.jpg",
+  "Women's Jalabia": "https://images.boksha.com/uploads/products/73368/images/cropped/1710506437_846.jpg"
+};
+let products = [];
+
 let cart = JSON.parse(localStorage.getItem("ghostline-cart") || "[]");
 const money = value => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);
 const grid = document.getElementById("productGrid");
+const usdApprox = ngn => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(ngn * 0.00072);
 function renderProducts(category="All"){
-  grid.innerHTML = products.filter(p=>category==="All"||p.category===category).map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><p>${money(p.price)}</p></div><button class="add-button" data-add="${p.id}">Add to bag +</button></div></article>`).join("");
+  const shown = products.filter(p => category==="All" || p.category===category);
+  grid.innerHTML = shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url || sampleImages[p.name] || ""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><p>${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div><button class="add-button" data-add="${p.id}">Add to bag +</button></div></article>`).join("") || "<p>New pieces are coming soon.</p>";
+}
+async function loadStoreProducts(){
+  const {data,error}=await supabase.from("products").select("id,name,price_ngn,image_url,category_id,stock_quantity,is_active").eq("is_active",true).order("created_at",{ascending:false});
+  if(error){console.error("Could not load store products:",error.message);grid.innerHTML="<p>Our collection is temporarily unavailable. Please refresh shortly.</p>";return}
+  products=(data||[]).map(p=>({...p,price_ngn:Number(p.price_ngn),price:Number(p.price_ngn),image:p.image_url||sampleImages[p.name],category:p.name.includes("Men's")?"Men's Fashion":p.name.includes("Women's")?"Women's Fashion":"Fashion"}));
+  renderProducts();
 }
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
@@ -110,7 +118,7 @@ function renderCart(){
   document.getElementById("cartSubtotal").textContent=money(cart.reduce((n,i)=>n+i.price*i.quantity,0));
   document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><div><strong>${i.name}</strong><p>${money(i.price)} × ${i.quantity}</p></div><button data-remove="${i.id}">Remove</button></div>`).join(""):"<p>Your bag is waiting for something special.</p>";
 }
-grid.addEventListener("click",e=>{const id=Number(e.target.dataset.add);if(!id)return;const p=products.find(x=>x.id===id);const found=cart.find(x=>x.id===id);found?found.quantity++:cart.push({...p,quantity:1});saveCart();openCart()});
+grid.addEventListener("click",e=>{const id=e.target.dataset.add;if(!id)return;const p=products.find(x=>String(x.id)===id);const found=cart.find(x=>x.id===id);found?found.quantity++:cart.push({...p,quantity:1});saveCart();openCart()});
 document.getElementById("cartItems").addEventListener("click",e=>{const id=Number(e.target.dataset.remove);if(!id)return;cart=cart.filter(i=>i.id!==id);saveCart()});
 document.getElementById("filters").addEventListener("click",e=>{if(!e.target.dataset.category)return;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===e.target));renderProducts(e.target.dataset.category)});
 const drawer=document.getElementById("cartDrawer"),overlay=document.getElementById("overlay");
@@ -124,4 +132,4 @@ document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preven
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("mainNav").classList.toggle("open"));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
 document.getElementById("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+loadStoreProducts();renderCart();
