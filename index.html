@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ghostline Fashions — considered style, made to stand out.">
+  <title>Ghostline Fashions | Modern Luxury</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">A NEW EXPRESSION OF EVERYDAY LUXURY</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Ghostline Fashions home">GHOSTLINE<span>FASHIONS</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    <nav id="mainNav">
+      <a href="#new-arrivals">New arrivals</a><a href="#collections">Collections</a><a href="#story">Our story</a>
+    </nav>
+    <button class="cart-button" id="cartButton">Bag <span id="cartCount">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">THE GHOSTLINE EDIT · 01</p>
+        <h1>Style that<br><em>speaks quietly.</em></h1>
+        <p class="hero-description">Distinctive pieces. Thoughtful details. A wardrobe that feels unmistakably yours.</p>
+        <a class="button button-light" href="#new-arrivals">Explore the collection <span>↗</span></a>
+      </div>
+      <div class="hero-image" role="img" aria-label="Fashion editorial portrait"></div>
+      <div class="hero-index">01 <span>/</span> 03</div>
+    </section>
+
+    <section class="intro" id="story">
+      <p class="eyebrow">BEYOND THE ORDINARY</p>
+      <h2>Wear your point of view.</h2>
+      <p>Ghostline Fashions brings together modern silhouettes and timeless confidence. Discover pieces made to move with you.</p>
+    </section>
+
+    <section class="products-section" id="new-arrivals">
+      <div class="section-heading"><div><p class="eyebrow">CURATED FOR YOU</p><h2>New arrivals</h2></div><a href="#collections" class="text-link">Discover all <span>↗</span></a></div>
+      <div class="filters" id="filters"><button class="filter active" data-category="All">All pieces</button><button class="filter" data-category="Clothing">Clothing</button><button class="filter" data-category="Accessories">Accessories</button></div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="collection-banner" id="collections">
+      <div><p class="eyebrow">THE SIGNATURE COLLECTION</p><h2>Less, but<br><em>better.</em></h2><p>Build a wardrobe around pieces you will reach for again and again.</p><a class="button button-dark" href="#new-arrivals">Shop the edit <span>↗</span></a></div>
+    </section>
+
+    <section class="newsletter">
+      <p class="eyebrow">STAY IN THE KNOW</p><h2>A little note from us.</h2><p>Be first to hear about new collections and special releases.</p>
+      <form id="newsletterForm"><input type="email" placeholder="Your email address" aria-label="Your email address" required><button type="submit">Subscribe ↗</button></form>
+      <p class="form-message" id="newsletterMessage" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="cart-heading"><h2>Your bag</h2><button id="closeCart" aria-label="Close bag">×</button></div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer"><div><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div><p>Shipping and taxes calculated at checkout.</p><button class="button button-dark" id="checkoutButton">Continue to checkout</button></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <footer><a class="brand brand-footer" href="#">GHOSTLINE<span>FASHIONS</span></a><p>Considered style. Lasting impression.</p><small>© <span id="year"></span> Ghostline Fashions. All rights reserved.</small></footer>
+  <script src="app.js"></script>
+</body>
+</html>
