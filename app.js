@@ -40,14 +40,18 @@ function closeAuth() {
   authModal.setAttribute("aria-hidden", "true");
 }
 accountButton.addEventListener("click", async () => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (user) {
-    const choice = window.confirm("You are signed in as " + user.email + ". Choose OK to sign out, or Cancel to close this message.");
-    if (choice) {
-      const { error } = await supabase.auth.signOut();
-      if (error) window.alert(error.message);
-    }
-  } else openAuth("signin");
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) { openAuth("signin"); return; }
+  const { data: isAdmin, error: roleError } = await supabase.rpc("is_admin");
+  if (!roleError && isAdmin === true) {
+    window.location.href = "admin.html";
+    return;
+  }
+  const choice = window.confirm("You are signed in as " + user.email + ". Choose OK to sign out, or Cancel to continue shopping.");
+  if (choice) {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) window.alert(signOutError.message);
+  }
 });
 document.getElementById("closeAuth").addEventListener("click", closeAuth);
 authModal.addEventListener("click", event => { if (event.target === authModal) closeAuth(); });
