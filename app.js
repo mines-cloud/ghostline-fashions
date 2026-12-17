@@ -1,3 +1,11 @@
+import { supabase } from "./supabase.js";
+
+// Confirm the browser client can reach the Ghostline Supabase project.
+supabase.auth.getSession().then(({ error }) => {
+  if (error) console.error("Ghostline Supabase connection check failed:", error.message);
+  else console.info("Ghostline Supabase client initialized.");
+});
+
 const products = [
   {id:1,name:"The Form Shirt",category:"Clothing",price:28500,image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80"},
   {id:2,name:"Everyday Structure",category:"Clothing",price:42000,image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80"},
