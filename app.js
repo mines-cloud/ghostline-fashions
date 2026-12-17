@@ -109,6 +109,33 @@ function renderFilters(){
   const filters = document.getElementById("filters");
   filters.innerHTML = `<button class="filter active" data-category="All">All pieces</button>` + categories.map(c => `<button class="filter" data-category="${c.id}">${c.name}</button>`).join("");
 }
+function openProductDetails(productId){
+  const p = products.find(item => String(item.id) === String(productId));
+  if (!p) return;
+  const category = categories.find(c => c.id === p.category_id)?.name || "Ghostline collection";
+  const image = p.image_url || sampleImages[p.name] || "";
+  const content = document.getElementById("productDetailContent");
+  content.innerHTML = `<div class="detail-layout"><div class="detail-image"><img src="${image}" alt="${p.name}"></div><div class="detail-copy"><p class="eyebrow">${category}</p><h2 id="detailName">${p.name}</h2><p class="detail-price">${money(p.price_ngn)} <small>Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="detail-description">${p.description || "A considered piece from Ghostline Fashions. Thoughtfully selected to bring timeless style to your wardrobe."}</p><div class="detail-choice"><label for="detailSize">Choose size</label><select id="detailSize"><option value="">Select a size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div><div class="detail-choice"><label for="detailColour">Choose colour</label><select id="detailColour"><option value="">Select a colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div><p class="detail-stock">${Number(p.stock_quantity)>0 ? "In stock" : "Currently out of stock"}</p><button class="button button-dark detail-add" id="detailAddToBag" data-detail-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>Add to bag +</button></div></div>`;
+  const modal = document.getElementById("productDetailModal");
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden","false");
+}
+function closeProductDetails(){
+  const modal=document.getElementById("productDetailModal");
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden","true");
+}
+function addProductToBag(product, size, colour){
+  if(!size || !colour){window.alert("Please choose a size and colour first.");return false;}
+  const key=[String(product.id),size,colour].join("|");
+  const found=cart.find(item=>item.cartKey===key);
+  if(found) found.quantity++;
+  else cart.push({...product,size,colour,cartKey:key,quantity:1});
+  saveCart();
+  closeProductDetails();
+  openCart();
+  return true;
+}
 function renderProducts(){
   const term = searchTerm.trim().toLocaleLowerCase();
   const shown = products.filter(p => {
@@ -117,7 +144,7 @@ function renderProducts(){
     const searchable = [p.name, p.description, category?.name].filter(Boolean).join(" ").toLocaleLowerCase();
     return matchesCategory && (!term || searchable.includes(term));
   });
-  grid.innerHTML = shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url || sampleImages[p.name] || ""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><p>${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options"><label>Size<select data-size-for="${p.id}"><option value="">Choose size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label><label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label></div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("") || "<p>New pieces are coming soon.</p>";
+  grid.innerHTML = shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url || sampleImages[p.name] || ""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p>${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options"><label>Size<select data-size-for="${p.id}"><option value="">Choose size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label><label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label></div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("") || "<p>New pieces are coming soon.</p>";
 }
 async function loadStoreProducts(){
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
@@ -137,7 +164,26 @@ function renderCart(){
   document.getElementById("cartSubtotal").textContent=money(cart.reduce((n,i)=>n+i.price*i.quantity,0));
   document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><div><strong>${i.name}</strong><p>${i.size||"Size not selected"} · ${i.colour||"Colour not selected"}</p><p>${money(i.price)} × ${i.quantity}</p></div><button data-remove="${i.cartKey||i.id}">Remove</button></div>`).join(""):"<p>Your bag is waiting for something special.</p>";
 }
-grid.addEventListener("click",e=>{const id=e.target.dataset.add;if(!id)return;const p=products.find(x=>String(x.id)===id);if(!p||Number(p.stock_quantity)<=0)return;const size=grid.querySelector(`[data-size-for="${id}"]`)?.value;const colour=grid.querySelector(`[data-colour-for="${id}"]`)?.value;if(!size||!colour){alert("Please choose a size and colour first.");return;}const key=[id,size,colour].join("|");const found=cart.find(x=>x.cartKey===key);if(found)found.quantity++;else cart.push({...p,size,colour,cartKey:key,quantity:1});saveCart();openCart()});
+grid.addEventListener("click",e=>{
+  const detailId=e.target.closest("[data-details]")?.dataset.details;
+  if(detailId){openProductDetails(detailId);return;}
+  const id=e.target.dataset.add;
+  if(!id)return;
+  const p=products.find(x=>String(x.id)===id);
+  if(!p||Number(p.stock_quantity)<=0)return;
+  const size=grid.querySelector(`[data-size-for="${id}"]`)?.value;
+  const colour=grid.querySelector(`[data-colour-for="${id}"]`)?.value;
+  addProductToBag(p,size,colour);
+});
+document.getElementById("closeProductDetail").addEventListener("click",closeProductDetails);
+document.getElementById("productDetailModal").addEventListener("click",e=>{if(e.target.id==="productDetailModal")closeProductDetails();});
+document.getElementById("productDetailContent").addEventListener("click",e=>{
+  const id=e.target.dataset.detailAdd;
+  if(!id)return;
+  const p=products.find(item=>String(item.id)===id);
+  if(!p||Number(p.stock_quantity)<=0)return;
+  addProductToBag(p,document.getElementById("detailSize").value,document.getElementById("detailColour").value);
+});
 document.getElementById("cartItems").addEventListener("click",e=>{const key=e.target.dataset.remove;if(!key)return;cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);saveCart()});
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.category)return;
