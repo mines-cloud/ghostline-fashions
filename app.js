@@ -6,6 +6,88 @@ supabase.auth.getSession().then(({ error }) => {
   else console.info("Ghostline Supabase client initialized.");
 });
 
+// Customer authentication: passwords are managed by Supabase Auth, never by this site.
+const authModal = document.getElementById("authModal");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authName = document.getElementById("authName");
+const authNameLabel = document.getElementById("authNameLabel");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const accountButton = document.getElementById("accountButton");
+let authMode = "signin";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signingUp = mode === "signup";
+  authName.hidden = !signingUp;
+  authNameLabel.hidden = !signingUp;
+  authName.required = signingUp;
+  authPassword.autocomplete = signingUp ? "new-password" : "current-password";
+  authPassword.minLength = signingUp ? 8 : 1;
+  authSubmit.textContent = signingUp ? "Create account" : "Sign in";
+  document.getElementById("authTitle").textContent = signingUp ? "Join Ghostline." : "Welcome back.";
+  document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("active", button.dataset.authMode === mode));
+  authMessage.textContent = "";
+}
+function openAuth(mode = "signin") {
+  setAuthMode(mode);
+  authModal.classList.add("open");
+  authModal.setAttribute("aria-hidden", "false");
+}
+function closeAuth() {
+  authModal.classList.remove("open");
+  authModal.setAttribute("aria-hidden", "true");
+}
+accountButton.addEventListener("click", async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    const choice = window.confirm("You are signed in as " + user.email + ". Choose OK to sign out, or Cancel to close this message.");
+    if (choice) {
+      const { error } = await supabase.auth.signOut();
+      if (error) window.alert(error.message);
+    }
+  } else openAuth("signin");
+});
+document.getElementById("closeAuth").addEventListener("click", closeAuth);
+authModal.addEventListener("click", event => { if (event.target === authModal) closeAuth(); });
+document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  authSubmit.disabled = true;
+  authMessage.textContent = authMode === "signup" ? "Creating your account…" : "Signing you in…";
+  const email = authForm.elements.email.value.trim();
+  const password = authForm.elements.password.value;
+  let result;
+  if (authMode === "signup") {
+    result = await supabase.auth.signUp({
+      email, password,
+      options: {
+        data: { full_name: authForm.elements.full_name.value.trim() },
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+  } else {
+    result = await supabase.auth.signInWithPassword({ email, password });
+  }
+  authSubmit.disabled = false;
+  if (result.error) {
+    authMessage.textContent = result.error.message;
+    return;
+  }
+  if (authMode === "signup" && !result.data.session) {
+    authMessage.textContent = "Your account has been created. Please check your email and confirm your address before signing in.";
+    authForm.reset();
+    return;
+  }
+  authMessage.textContent = "You're signed in. Welcome to Ghostline Fashions.";
+  accountButton.textContent = "My account · " + (result.data.user?.email || "Signed in");
+  setTimeout(closeAuth, 1100);
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  accountButton.textContent = session?.user?.email ? "My account · " + session.user.email : "My account";
+});
+
 const products = [
   {id:1,name:"The Form Shirt",category:"Clothing",price:28500,image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80"},
   {id:2,name:"Everyday Structure",category:"Clothing",price:42000,image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80"},
