@@ -18,7 +18,7 @@
     <nav id="mainNav">
       <a href="#new-arrivals">New arrivals</a><a href="#collections">Collections</a><a href="#story">Our story</a>
     </nav>
-    <button class="cart-button" id="cartButton">Bag <span id="cartCount">0</span></button>
+    <div class="header-actions"><button class="account-button" id="accountButton">My account</button><button class="cart-button" id="cartButton">Bag <span id="cartCount">0</span></button></div>
   </header>
 
   <main>
@@ -55,6 +55,22 @@
       <p class="form-message" id="newsletterMessage" aria-live="polite"></p>
     </section>
   </main>
+
+
+  <section class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-panel">
+      <div class="auth-heading"><div><p class="eyebrow">YOUR GHOSTLINE ACCOUNT</p><h2 id="authTitle">Welcome back.</h2></div><button id="closeAuth" class="auth-close" aria-label="Close account window">×</button></div>
+      <div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-mode="signin">Sign in</button><button type="button" class="auth-tab" data-auth-mode="signup">Create account</button></div>
+      <form id="authForm">
+        <label for="authName" id="authNameLabel" hidden>Full name</label><input id="authName" name="full_name" type="text" placeholder="Full name" autocomplete="name" hidden>
+        <label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="authPassword">Password</label><input id="authPassword" name="password" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required>
+        <button class="button button-dark auth-submit" id="authSubmit" type="submit">Sign in</button>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth-note">Your password is securely handled by Supabase. Ghostline Fashions staff cannot view it.</p>
+    </div>
+  </section>
 
   <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
     <div class="cart-heading"><h2>Your bag</h2><button id="closeCart" aria-label="Close bag">×</button></div>
