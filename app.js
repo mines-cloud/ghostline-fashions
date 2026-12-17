@@ -197,6 +197,14 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   document.getElementById("checkoutFormWrap").hidden=true;
   document.getElementById("checkoutSuccessText").textContent="Your order reference is "+order.order_number+". Total: "+money(Number(order.total_ngn))+".";
   document.getElementById("checkoutSuccess").hidden=false;
+  document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order is awaiting secure payment confirmation.");
+  message.textContent="";
+  const {data:payment,error:paymentError}=await supabase.functions.invoke("paystack-initialize",{body:{order_id:order.order_id}});
+  if(paymentError||!payment?.authorization_url){
+    document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order has been saved but payment could not start just now. It remains unpaid. Please contact Ghostline Fashions before placing another order.");
+    return;
+  }
+  window.location.assign(payment.authorization_url);
 });
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
