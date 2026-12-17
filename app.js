@@ -97,19 +97,30 @@ const sampleImages = {
   "Women's Jalabia": "https://images.boksha.com/uploads/products/73368/images/cropped/1710506437_846.jpg"
 };
 let products = [];
+let categories = [];
 
 let cart = JSON.parse(localStorage.getItem("ghostline-cart") || "[]");
 const money = value => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);
 const grid = document.getElementById("productGrid");
 const usdApprox = ngn => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(ngn * 0.00072);
-function renderProducts(category="All"){
-  const shown = products.filter(p => category==="All" || p.category===category);
+function renderFilters(){
+  const filters = document.getElementById("filters");
+  filters.innerHTML = `<button class="filter active" data-category="All">All pieces</button>` + categories.map(c => `<button class="filter" data-category="${c.id}">${c.name}</button>`).join("");
+}
+function renderProducts(categoryId="All"){
+  const shown = products.filter(p => categoryId==="All" || p.category_id===categoryId);
   grid.innerHTML = shown.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image_url || sampleImages[p.name] || ""}" alt="${p.name} — temporary sample image" loading="lazy"><span class="eyebrow" style="padding:8px">SAMPLE PHOTO</span></div><div class="product-info"><div><h3>${p.name}</h3><p>${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options"><label>Size<select data-size-for="${p.id}"><option value="">Choose size</option>${(p.sizes||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label><label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${(p.colours||[]).map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label></div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("") || "<p>New pieces are coming soon.</p>";
 }
 async function loadStoreProducts(){
-  const {data,error}=await supabase.from("products").select("id,name,price_ngn,image_url,category_id,stock_quantity,is_active,sizes,colours").eq("is_active",true).order("created_at",{ascending:false});
+  const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
+    supabase.from("categories").select("id,name,slug").order("name"),
+    supabase.from("products").select("id,name,price_ngn,image_url,category_id,stock_quantity,is_active,sizes,colours").eq("is_active",true).order("created_at",{ascending:false})
+  ]);
+  if(categoryError){console.error("Could not load store categories:",categoryError.message)}
+  categories=categoryData||[];
+  renderFilters();
   if(error){console.error("Could not load store products:",error.message);grid.innerHTML="<p>Our collection is temporarily unavailable. Please refresh shortly.</p>";return}
-  products=(data||[]).map(p=>({...p,price_ngn:Number(p.price_ngn),price:Number(p.price_ngn),image:p.image_url||sampleImages[p.name],category:p.name.includes("Men's")?"Men's Fashion":p.name.includes("Women's")?"Women's Fashion":"Fashion"}));
+  products=(data||[]).map(p=>({...p,price_ngn:Number(p.price_ngn),price:Number(p.price_ngn),image:p.image_url||sampleImages[p.name]}));
   renderProducts();
 }
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
