@@ -158,6 +158,46 @@ async function loadStoreProducts(){
   products=(data||[]).map(p=>({...p,price_ngn:Number(p.price_ngn),price:Number(p.price_ngn),image:p.image_url||sampleImages[p.name]}));
   renderProducts();
 }
+function renderCheckoutSummary(){
+  const summary=document.getElementById("checkoutSummary");
+  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
+  summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><small>Delivery cost will be confirmed separately.</small>`;
+}
+async function openCheckout(){
+  if(!cart.length){window.alert("Your shopping bag is empty.");return;}
+  const {data:{user},error}=await supabase.auth.getUser();
+  if(error||!user){closeCart();openAuth("signin");authMessage.textContent="Please sign in to continue to checkout. Your bag will be saved.";return;}
+  closeCart();
+  renderCheckoutSummary();
+  document.getElementById("checkoutFormWrap").hidden=false;
+  document.getElementById("checkoutSuccess").hidden=true;
+  document.getElementById("checkoutMessage").textContent="";
+  const modal=document.getElementById("checkoutModal");
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+}
+function closeCheckout(){
+  const modal=document.getElementById("checkoutModal");
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");
+}
+document.getElementById("closeCheckout").addEventListener("click",closeCheckout);
+document.getElementById("finishCheckout").addEventListener("click",closeCheckout);
+document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout();});
+document.getElementById("checkoutForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget, submit=document.getElementById("checkoutSubmit"), message=document.getElementById("checkoutMessage");
+  if(!cart.length){message.textContent="Your bag is empty. Add an available item before checking out.";return;}
+  submit.disabled=true;submit.textContent="Submitting order…";message.textContent="Checking product availability and saving your order…";
+  const data=new FormData(form);
+  const shipping={full_name:String(data.get("full_name")||"").trim(),phone:String(data.get("phone")||"").trim(),address_line1:String(data.get("address_line1")||"").trim(),address_line2:String(data.get("address_line2")||"").trim(),city:String(data.get("city")||"").trim(),state:String(data.get("state")||"").trim(),postal_code:String(data.get("postal_code")||"").trim(),country:String(data.get("country")||"Nigeria").trim()};
+  const items=cart.map(item=>({product_id:String(item.id),size:item.size||null,colour:item.colour||null,quantity:Number(item.quantity)}));
+  const {data:order,error}=await supabase.rpc("create_customer_order",{p_payload:{shipping,items}});
+  submit.disabled=false;submit.textContent="Place order request";
+  if(error){message.textContent=error.message||"We could not submit your order. Please review your bag and try again.";return;}
+  cart=[];saveCart();
+  document.getElementById("checkoutFormWrap").hidden=true;
+  document.getElementById("checkoutSuccessText").textContent="Your order reference is "+order.order_number+". Total: "+money(Number(order.total_ngn))+".";
+  document.getElementById("checkoutSuccess").hidden=false;
+});
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
   document.getElementById("cartCount").textContent=cart.reduce((n,i)=>n+i.quantity,0);
@@ -201,7 +241,7 @@ function closeCart(){drawer.classList.remove("open");overlay.classList.remove("s
 document.getElementById("cartButton").addEventListener("click",openCart);
 document.getElementById("closeCart").addEventListener("click",closeCart);
 overlay.addEventListener("click",closeCart);
-document.getElementById("checkoutButton").addEventListener("click",()=>alert("Checkout will be connected when we set up the secure store backend."));
+document.getElementById("checkoutButton").addEventListener("click",openCheckout);
 document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("newsletterMessage").textContent="Thank you for joining the Ghostline list.";e.target.reset()});
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("mainNav").classList.toggle("open"));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
