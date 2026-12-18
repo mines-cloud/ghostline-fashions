@@ -47,11 +47,7 @@ accountButton.addEventListener("click", async () => {
     window.location.href = "admin.html";
     return;
   }
-  const choice = window.confirm("You are signed in as " + user.email + ". Choose OK to sign out, or Cancel to continue shopping.");
-  if (choice) {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) window.alert(signOutError.message);
-  }
+  window.location.href = "customer-orders.html";
 });
 document.getElementById("closeAuth").addEventListener("click", closeAuth);
 authModal.addEventListener("click", event => { if (event.target === authModal) closeAuth(); });
