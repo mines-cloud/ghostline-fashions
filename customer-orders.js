@@ -1,0 +1,70 @@
+import { supabase } from "./supabase.js";
+
+const money = value => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(Number(value || 0));
+const message = document.getElementById("ordersMessage");
+const list = document.getElementById("ordersList");
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+const dateLabel = value => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+const statusLabel = value => String(value || "pending").replace(/_/g, " ");
+const progressIndex = status => ({ pending:0, paid:0, processing:1, shipped:2, delivered:3, cancelled:-1 })[String(status || "pending").toLowerCase()] ?? 0;
+
+function renderOrders(orders, items) {
+  if (!orders.length) {
+    message.hidden = true;
+    list.innerHTML = '<div class="orders-empty"><h2>Your story with Ghostline starts here.</h2><p>You have not placed an order yet. Explore the collection and find something you love.</p><a href="index.html#new-arrivals">Explore the collection ↗</a></div>';
+    return;
+  }
+  const grouped = items.reduce((all, item) => { (all[item.order_id] ||= []).push(item); return all; }, {});
+  list.innerHTML = orders.map(order => {
+    const status = String(order.status || "pending").toLowerCase();
+    const payment = String(order.payment_status || "unpaid").toLowerCase();
+    const progress = progressIndex(status);
+    const lines = (grouped[order.id] || []).map(item => {
+      const choices = [item.selected_size, item.selected_colour].filter(Boolean).join(" · ");
+      return '<div class="customer-order-item"><div><strong>' + escapeHtml(item.product_name) + '</strong><br><span>' + escapeHtml(choices || "Standard") + ' × ' + Number(item.quantity) + '</span></div><strong>' + money(Number(item.unit_price_ngn) * Number(item.quantity)) + '</strong></div>';
+    }).join("");
+    const progressHtml = status === "cancelled" ? "" : '<div class="order-progress" aria-label="Order progress">' + [0,1,2,3].map(step => '<span class="' + (step <= progress ? "done" : "") + '"></span>').join("") + '</div>';
+    return '<article class="customer-order"><div class="customer-order-top"><div><div class="customer-order-number">' + escapeHtml(order.order_number) + '</div><div class="customer-order-date">' + escapeHtml(dateLabel(order.created_at)) + '</div><div class="order-tags"><span class="order-tag ' + (payment === "paid" ? "paid" : "unpaid") + '">Payment: ' + escapeHtml(statusLabel(payment)) + '</span><span class="order-tag ' + (status === "pending" ? "pending" : "") + '">Order: ' + escapeHtml(statusLabel(status)) + '</span></div></div><div class="order-total">' + money(order.total_ngn) + '<small>Order total</small></div></div><div class="customer-order-items">' + (lines || '<span>No item details available.</span>') + '</div><div class="customer-order-bottom"><span>Delivery progress</span><strong>' + escapeHtml(statusLabel(status)) + '</strong></div>' + progressHtml + '</article>';
+  }).join("");
+  message.hidden = true;
+}
+
+async function loadOrders() {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    message.textContent = "Please sign in to view your orders.";
+    list.innerHTML = '<div class="orders-empty"><h2>Your orders are waiting.</h2><p>Sign in to your Ghostline account to see your purchases and delivery updates.</p><a href="index.html?signin=1">Return to sign in ↗</a></div>';
+    return;
+  }
+  const { data: orders, error } = await supabase.from("orders")
+    .select("id,order_number,status,payment_status,total_ngn,created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) {
+    message.textContent = "We could not load your orders right now. Please refresh the page.";
+    console.error("Customer orders could not be loaded:", error.message);
+    return;
+  }
+  const orderIds = (orders || []).map(order => order.id);
+  let items = [];
+  if (orderIds.length) {
+    const result = await supabase.from("order_items")
+      .select("order_id,product_name,selected_size,selected_colour,quantity,unit_price_ngn")
+      .in("order_id", orderIds);
+    if (result.error) {
+      message.textContent = "Your orders loaded, but item details could not be displayed. Please refresh shortly.";
+      console.error("Order item details could not be loaded:", result.error.message);
+      return;
+    }
+    items = result.data || [];
+  }
+  renderOrders(orders || [], items);
+}
+
+document.getElementById("signOutButton").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) { message.hidden = false; message.textContent = error.message; return; }
+  window.location.href = "index.html";
+});
+document.getElementById("year").textContent = new Date().getFullYear();
+loadOrders();
