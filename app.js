@@ -35,6 +35,7 @@ function openAuth(mode = "signin") {
   authModal.classList.add("open");
   authModal.setAttribute("aria-hidden", "false");
 }
+if (new URLSearchParams(window.location.search).get("signin") === "1") openAuth("signin");
 function closeAuth() {
   authModal.classList.remove("open");
   authModal.setAttribute("aria-hidden", "true");
