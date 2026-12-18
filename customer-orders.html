@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View your Ghostline Fashions orders and delivery progress.">
+  <title>My Orders | Ghostline Fashions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="customer-orders.css">
+</head>
+<body class="orders-page">
+  <div class="announcement">A NEW EXPRESSION OF EVERYDAY LUXURY</div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Ghostline Fashions home">GHOSTLINE<span>FASHIONS</span></a>
+    <nav><a href="index.html#new-arrivals">Shop collection</a><a href="index.html#story">Our story</a></nav>
+    <div class="header-actions"><button class="account-button" id="signOutButton" type="button">Sign out</button><a class="cart-button" href="index.html">Continue shopping ↗</a></div>
+  </header>
+  <main class="orders-main">
+    <div class="orders-intro">
+      <p class="eyebrow">YOUR GHOSTLINE ACCOUNT</p>
+      <h1>My Orders</h1>
+      <p>Keep track of your purchases, payment and delivery progress.</p>
+    </div>
+    <div id="ordersMessage" class="orders-message" role="status" aria-live="polite">Loading your orders…</div>
+    <section id="ordersList" class="orders-list" aria-label="Your orders"></section>
+  </main>
+  <footer><a class="brand brand-footer" href="index.html">GHOSTLINE<span>FASHIONS</span></a><p>Considered style. Lasting impression.</p><small>© <span id="year"></span> Ghostline Fashions. All rights reserved.</small></footer>
+  <script type="module" src="customer-orders.js"></script>
+</body>
+</html>
