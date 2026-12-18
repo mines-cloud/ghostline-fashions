@@ -3,10 +3,26 @@ import { supabase } from "./supabase.js";
 const money = value => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(Number(value || 0));
 const message = document.getElementById("ordersMessage");
 const list = document.getElementById("ordersList");
+const notificationsSection = document.getElementById("notificationsSection");
+const notificationsList = document.getElementById("notificationsList");
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
 const dateLabel = value => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 const statusLabel = value => String(value || "pending").replace(/_/g, " ");
 const progressIndex = status => ({ pending:0, paid:0, processing:1, shipped:2, delivered:3, cancelled:-1 })[String(status || "pending").toLowerCase()] ?? 0;
+
+function renderNotifications(notifications) {
+  if (!notificationsSection || !notificationsList) return;
+  if (!notifications.length) {
+    notificationsSection.hidden = true;
+    return;
+  }
+  notificationsSection.hidden = false;
+  notificationsList.innerHTML = notifications.map(item =>
+    '<article class="order-notification"><div class="notification-mark">G</div><div class="notification-copy"><strong>' +
+    escapeHtml(item.title) + '</strong><p>' + escapeHtml(item.message) +
+    '</p><time>' + escapeHtml(dateLabel(item.created_at)) + '</time></div></article>'
+  ).join("");
+}
 
 function renderOrders(orders, items) {
   if (!orders.length) {
@@ -45,6 +61,13 @@ async function loadOrders() {
     console.error("Customer orders could not be loaded:", error.message);
     return;
   }
+  const { data: notifications, error: notificationsError } = await supabase.from("customer_notifications")
+    .select("id,title,message,event_type,created_at,order_id")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (!notificationsError) renderNotifications(notifications || []);
+  else console.error("Order notifications could not be loaded:", notificationsError.message);
+
   const orderIds = (orders || []).map(order => order.id);
   let items = [];
   if (orderIds.length) {
