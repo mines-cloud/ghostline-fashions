@@ -221,7 +221,7 @@ grid.addEventListener("click",e=>{
   const colour=grid.querySelector(`[data-colour-for="${id}"]`)?.value;
   addProductToBag(p,size,colour);
 });
-document.getElementById("productDetailContent").addEventListener("change",e=>{if(e.target.id!=="detailSize")return;const id=document.querySelector("[data-detail-add]")?.dataset.detailAdd;const p=products.find(x=>String(x.id)===id);const display=document.getElementById("detailPrice");if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
+document.getElementById("productDetailContent").addEventListener("change",e=>{if(e.target.id==="detailColour"){const id=document.querySelector("[data-detail-add]")?.dataset.detailAdd;const p=products.find(x=>String(x.id)===String(id));if(p){const selected=(p.colours||[]).indexOf(e.target.value);const next=selected===0?p.image_url:(p.gallery_urls||[])[selected-1];const img=document.getElementById("detailProductImage");if(img&&next){img.src=next;img.alt=p.name+" - "+e.target.value;}}return;}if(e.target.id!=="detailSize")return;const id=document.querySelector("[data-detail-add]")?.dataset.detailAdd;const p=products.find(x=>String(x.id)===id);const display=document.getElementById("detailPrice");if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 document.getElementById("closeProductDetail").addEventListener("click",closeProductDetails);
 document.getElementById("productDetailModal").addEventListener("click",e=>{if(e.target.id==="productDetailModal")closeProductDetails();});
 document.getElementById("productDetailContent").addEventListener("click",e=>{
