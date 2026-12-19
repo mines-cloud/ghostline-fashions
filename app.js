@@ -146,7 +146,7 @@ function renderProducts(){
 async function loadStoreProducts(){
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
     supabase.from("categories").select("id,name,slug").order("name"),
-    supabase.from("products").select("id,name,description,price_ngn,image_url,gallery_urls,category_id,stock_quantity,is_active,sizes,colours,variant_prices").eq("is_active",true).order("created_at",{ascending:false})
+    supabase.from("products").select("id,name,description,price_ngn,image_url,gallery_urls,colour_images,category_id,stock_quantity,is_active,sizes,colours,variant_prices").eq("is_active",true).order("created_at",{ascending:false})
   ]);
   if(categoryError){console.error("Could not load store categories:",categoryError.message)}
   categories=categoryData||[];
