@@ -71,3 +71,15 @@
   .product-image{height:245px}
   .collection-banner{background-position:58% center}
 }
+
+/* Refined Ghostline footer */
+.site-footer{padding:58px 8% 22px;text-align:left}
+.footer-main{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;max-width:1180px;margin:0 auto 48px}
+.footer-brand-block .brand-footer{font-size:19px}
+.footer-brand-block>p{font-size:15px;margin:20px 0 0}
+.footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.footer-column h3{font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#c6ad82;margin:5px 0 7px}
+.footer-column a{font-size:12px;color:#d5d2cb;transition:color .2s}
+.footer-column a:hover{color:#c6ad82}
+.footer-bottom{max-width:1180px;margin:0 auto;padding-top:18px;border-top:1px solid #ffffff26;display:flex;justify-content:space-between;gap:15px}
+@media(max-width:600px){.site-footer{padding:45px 7% 20px}.footer-main{grid-template-columns:1fr 1fr;gap:34px 20px;margin-bottom:35px}.footer-brand-block{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:8px}}
