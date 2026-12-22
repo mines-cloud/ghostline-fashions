@@ -132,3 +132,10 @@
 
 
 .order-support-note{margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+
+
+/* Clear item and delivery breakdown in customer order history */
+.customer-order-costs{display:grid;gap:7px;margin:14px 0 18px;padding:12px 14px;background:#f8f6f1;border:1px solid #eee9df;border-radius:10px}
+.customer-order-costs>div{display:flex;justify-content:space-between;gap:16px;font-size:13px}
+.customer-order-costs span{color:#6e6a62}
+.customer-order-costs strong{color:#25231f;font-weight:600}
