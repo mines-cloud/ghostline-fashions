@@ -16,3 +16,11 @@
 
 /* Easy-to-copy customer order reference */
 .customer-order-reference{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.copy-order-reference{padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:9px;letter-spacing:.2px;cursor:pointer}.copy-order-reference:hover:not(:disabled){border-color:var(--gold);color:var(--ink)}.copy-order-reference:disabled{color:#35633a;border-color:#cbdcc9;cursor:default}
+
+/* Customer order history filters */
+.order-filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.order-filter{padding:10px 15px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:10px;cursor:pointer}
+.order-filter.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.orders-filter-empty{padding:28px 18px;text-align:center;background:var(--cream);color:var(--muted);font-size:12px}
+.orders-filter-empty button{margin-top:8px;padding:9px 13px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:10px;cursor:pointer}
+@media(max-width:600px){.order-filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.order-filter{padding:11px 8px}}
