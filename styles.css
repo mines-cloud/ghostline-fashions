@@ -216,3 +216,12 @@
 
 .product-image[data-details]{cursor:pointer;outline-offset:4px}
 .product-image[data-details]:focus-visible{outline:2px solid var(--ink, #222)}
+
+/* Product detail photo gallery */
+.detail-gallery{min-width:0}
+.detail-thumbnails{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.detail-thumbnail{width:64px;height:72px;padding:3px;border:1px solid var(--line);background:#fff;cursor:pointer;opacity:.72;transition:opacity .2s,border-color .2s}
+.detail-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
+.detail-thumbnail:hover,.detail-thumbnail.active{opacity:1;border-color:var(--ink,#222)}
+.detail-thumbnail:focus-visible{outline:2px solid var(--ink,#222);outline-offset:3px}
+@media(max-width:650px){.detail-thumbnail{width:58px;height:64px}}
