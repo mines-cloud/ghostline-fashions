@@ -129,3 +129,6 @@
  .orders-page .orders-main>.account-shortcuts{grid-template-columns:1fr!important;gap:9px!important;margin:0 0 48px!important}
  .orders-page .orders-main>.account-shortcuts>a{min-height:0!important;padding:14px 16px!important}
 }
+
+
+.order-support-note{margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
