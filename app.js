@@ -142,7 +142,10 @@ function addProductToBag(product,size,colour){
   if((product.sizes||[]).length&&!size){window.alert("Please choose an option first.");return false;}
   if((product.colours||[]).length&&!colour){window.alert("Please choose a colour first.");return false;}
   const selectedPrice=optionPrice(product,size);const key=[String(product.id),size||"",colour||""].join("|");
-  const found=cart.find(item=>item.cartKey===key);if(found)found.quantity++;
+  const found=cart.find(item=>item.cartKey===key);
+  const currentQuantity=cart.filter(item=>String(item.id)===String(product.id)).reduce((total,item)=>total+Number(item.quantity||0),0);
+  if(currentQuantity>=Number(product.stock_quantity)){window.alert("Sorry, the available stock for this product is already in your bag.");return false;}
+  if(found)found.quantity++;
   else cart.push({...product,size:size||null,colour:colour||null,price:selectedPrice,cartKey:key,quantity:1});
   saveCart();
   closeProductDetails();
