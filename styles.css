@@ -402,3 +402,8 @@
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* Collection loading and status message */
+.collection-status{grid-column:1/-1;margin:0;padding:34px 18px;text-align:center;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.8}
+#productGrid[aria-busy="true"]{min-height:90px}
