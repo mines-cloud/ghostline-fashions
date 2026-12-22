@@ -282,6 +282,17 @@ const menuToggle=document.getElementById("menuToggle"),mainNav=document.getEleme
 function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
 menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
-document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();else if(drawer.classList.contains("open"))closeCart();}});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();else if(drawer.classList.contains("open"))closeCart();return;}
+  if(event.key!=="Tab")return;
+  const detail=document.getElementById("productDetailModal");
+  const activeDialog=detail?.classList.contains("open")?detail:drawer.classList.contains("open")?drawer:null;
+  if(!activeDialog)return;
+  const focusable=[...activeDialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+  if(!focusable.length){event.preventDefault();return;}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&(document.activeElement===first||!activeDialog.contains(document.activeElement))){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&(document.activeElement===last||!activeDialog.contains(document.activeElement))){event.preventDefault();first.focus();}
+});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadStoreProducts();renderCart();
