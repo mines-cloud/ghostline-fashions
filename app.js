@@ -183,7 +183,7 @@ async function loadStoreProducts(){
 function renderCheckoutSummary(){
   const summary=document.getElementById("checkoutSummary");
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
-  summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><small>Delivery cost will be confirmed separately.</small>`;
+  summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><small class="checkout-delivery-note">The amount above covers your items only. Delivery cost is calculated separately from your delivery address and will be communicated to you.</small>`;
 }
 let checkoutReturnFocus = null;
 async function openCheckout(){
