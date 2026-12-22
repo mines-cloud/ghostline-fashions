@@ -373,7 +373,7 @@ overlay.addEventListener("click",closeCart);
 document.getElementById("checkoutButton").addEventListener("click",openCheckout);
 document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preventDefault();const email=document.getElementById("newsletterEmail").value.trim();if(!email)return;const subject=encodeURIComponent("Request to join Ghostline updates");const body=encodeURIComponent("Please add this email address to the Ghostline Fashions updates list:\n\n"+email);document.getElementById("newsletterMessage").textContent="Your email app should open so you can send your request.";window.location.href="mailto:ghostlinefashions@gmail.com?subject="+subject+"&body="+body;});
 const menuToggle=document.getElementById("menuToggle"),mainNav=document.getElementById("mainNav");
-function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
+function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));menuToggle.setAttribute("aria-label",open?"Close menu":"Open menu");menuToggle.textContent=open?"×":"☰";}
 menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
 document.addEventListener("pointerdown",event=>{if(mainNav.classList.contains("open")&&!mainNav.contains(event.target)&&!menuToggle.contains(event.target))setMenuOpen(false);});
