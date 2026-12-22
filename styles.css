@@ -498,3 +498,33 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
   .checkout-item-copy{max-width:70%}
   .checkout-grand-total>strong{font-size:16px}
 }
+
+
+/* Ghostline customer-care policy page */
+.policy-header nav{display:flex}
+.policy-account-link{font-size:11px;letter-spacing:.5px;border-bottom:1px solid var(--gold);padding-bottom:7px}
+.policy-main{background:#fff}
+.policy-hero{padding:100px 8% 78px;background:#252522;color:#fff}
+.policy-hero h1{font-family:"Playfair Display",serif;font-size:clamp(48px,7vw,82px);font-weight:500;line-height:1.04;letter-spacing:-1.8px;margin:24px 0}
+.policy-hero h1 em{color:#c6ad82;font-weight:500}
+.policy-hero>p:not(.eyebrow){max-width:520px;color:#d0cec7;font-size:14px;line-height:1.9}
+.policy-reference{display:block;margin-top:36px;color:#c6ad82;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.policy-content{max-width:980px;margin:0 auto;padding:45px 7% 35px}
+.policy-highlight,.policy-detail{display:grid;grid-template-columns:65px 1fr;gap:22px;padding:32px 0;border-bottom:1px solid var(--line)}
+.policy-step{font-family:"Playfair Display",serif;font-size:20px;color:var(--gold)}
+.policy-content h2,.policy-contact h2{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(24px,3vw,34px);margin:0 0 12px}
+.policy-content p,.policy-contact>p:not(.eyebrow){max-width:650px;color:var(--muted);font-size:13px;line-height:1.95;margin:0}
+.policy-content strong{color:var(--ink);font-weight:600}
+.policy-contact{text-align:center;padding:78px 7% 90px;background:#f7f5f0}
+.policy-contact>p:not(.eyebrow){margin:0 auto 26px}
+.policy-contact .button{min-width:230px}
+@media(max-width:650px){
+  .policy-header{height:auto;min-height:68px;gap:12px;padding:12px 5%;flex-wrap:wrap}
+  .policy-header nav{order:3;width:100%;justify-content:space-between;gap:12px;padding:8px 0 2px}
+  .policy-header nav a{font-size:10px}
+  .policy-account-link{font-size:10px}
+  .policy-hero{padding:72px 7% 58px}
+  .policy-content{padding:25px 7%}
+  .policy-highlight,.policy-detail{grid-template-columns:35px 1fr;gap:12px;padding:25px 0}
+  .policy-contact{padding:65px 7%}
+}
