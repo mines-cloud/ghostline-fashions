@@ -104,7 +104,7 @@ const grid = document.getElementById("productGrid");
 const usdApprox = ngn => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(ngn * 0.00072);
 function renderFilters(){
   const filters = document.getElementById("filters");
-  filters.innerHTML = `<button class="filter active" data-category="All">All pieces</button>` + categories.map(c => `<button class="filter" data-category="${c.id}">${c.name}</button>`).join("");
+  filters.innerHTML = `<button class="filter active" data-category="All" aria-pressed="true">All pieces</button>` + categories.map(c => `<button class="filter" data-category="${c.id}" aria-pressed="false">${c.name}</button>`).join("");
 }
 function optionPrice(product, option){const match=(product.variant_prices||[]).find(v=>v.label===option);return match?Number(match.price_ngn):Number(product.price_ngn)}
 function showPrice(target,price){target.innerHTML=`${money(price)} <small>Approx. ${usdApprox(price)} USD</small>`}
@@ -141,7 +141,9 @@ function renderProducts(){
     const searchable = [p.name, p.description, category?.name].filter(Boolean).join(" ").toLocaleLowerCase();
     return matchesCategory && (!term || searchable.includes(term));
   });
-  grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||"<p>New pieces are coming soon.</p>";
+  const count=document.getElementById("resultsCount");
+  if(count)count.textContent=shown.length===products.length?`Showing all ${shown.length} ${shown.length===1?"piece":"pieces"}`:`Showing ${shown.length} of ${products.length} ${products.length===1?"piece":"pieces"}`;
+  grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p></div></div><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||`<div class="empty-results"><p>No pieces found for that search.</p><button type="button" class="button button-dark" id="clearProductFilters">Clear search and filters</button></div>`;
 }
 async function loadStoreProducts(){
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
@@ -211,6 +213,7 @@ function renderCart(){
 }
 grid.addEventListener("change",e=>{const colourId=e.target.dataset.colourFor;if(colourId){const product=products.find(x=>String(x.id)===colourId);const selected=(product?.colours||[]).indexOf(e.target.value);const gallery=product?.gallery_urls||[];const next=product?.colour_images?.[e.target.value]||(selected>0?gallery[gallery.length-selected]:product?.image_url);const img=grid.querySelector(`[data-product-image="${colourId}"]`);if(img&&next)img.src=next;}const id=e.target.dataset.sizeFor;if(!id)return;const p=products.find(x=>String(x.id)===id);const display=grid.querySelector(`[data-price-for="${id}"]`);if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 grid.addEventListener("click",e=>{
+  if(e.target.id==="clearProductFilters"){activeCategory="All";searchTerm="";document.getElementById("productSearch").value="";document.querySelectorAll(".filter").forEach(b=>{const active=b.dataset.category==="All";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});renderProducts();return;}
   const detailId=e.target.closest("[data-details]")?.dataset.details;
   if(detailId){openProductDetails(detailId);return;}
   const id=e.target.dataset.add;
@@ -235,7 +238,7 @@ document.getElementById("cartItems").addEventListener("click",e=>{const key=e.ta
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.category)return;
   activeCategory = e.target.dataset.category;
-  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===e.target));
+  document.querySelectorAll(".filter").forEach(b=>{const active=b===e.target;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
   renderProducts();
 });
 document.getElementById("productSearch").addEventListener("input",e=>{
