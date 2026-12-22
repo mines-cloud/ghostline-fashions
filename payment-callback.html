@@ -11,7 +11,9 @@
     .payment-result{width:min(560px,100%);background:#fff;padding:clamp(28px,6vw,56px);text-align:center;border:1px solid #e8e2d8}
     .payment-result h1{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(2rem,6vw,3rem);margin:12px 0}
     .payment-result p{line-height:1.7;color:#555}
-    .payment-result .button{display:inline-block;margin-top:18px;text-decoration:none}
+    .payment-result .button{display:inline-block;margin:18px 6px 0;text-decoration:none}
+    .payment-result .button-secondary{background:#f4f1eb;color:#171715;border:1px solid #dedbd4}
+    .payment-result .next-step{font-size:12px;color:#77766f;margin:18px auto 0;max-width:390px}
   </style>
 </head>
 <body>
@@ -19,7 +21,9 @@
     <p class="eyebrow">GHOSTLINE FASHIONS</p>
     <h1 id="heading">Checking your payment…</h1>
     <p id="message" role="status" aria-live="polite">Please keep this page open while we confirm your payment securely.</p>
-    <a class="button button-dark" href="index.html">Return to Ghostline</a>
+    <p class="next-step" id="nextStep">You can check your order and delivery progress from your Ghostline account.</p>
+    <a class="button button-dark" href="customer-orders.html">View my orders</a>
+    <a class="button button-secondary" href="index.html">Continue shopping</a>
   </main>
   <script type="module">
     import { supabase } from "./supabase.js";
@@ -34,7 +38,7 @@
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         heading.textContent = "Payment submitted";
-        message.textContent = "Your payment notification is being checked securely. Please sign in to your account or contact Ghostline Fashions if your order is not updated.";
+        message.textContent = "Your payment notification is being checked securely. Sign in with the account used for this order, then open My Orders to check the latest payment and delivery status.";
       } else {
         const { data, error } = await supabase.functions.invoke("paystack-verify", { body: { reference } });
         if (error) {
@@ -42,10 +46,10 @@
           message.textContent = "We received your return from Paystack, but confirmation is still processing. Please wait before trying another payment.";
         } else if (data?.paid) {
           heading.textContent = "Payment confirmed";
-          message.textContent = "Thank you. Your payment has been verified and your Ghostline order is marked as paid.";
+          message.textContent = "Thank you. Your payment has been verified and your Ghostline order is marked as paid. You can now follow its progress in My Orders as it moves through processing and delivery.";
         } else {
           heading.textContent = "Payment not yet confirmed";
-          message.textContent = data?.message || "Your order remains unpaid until Paystack confirms the transaction. Please wait and check again.";
+          message.textContent = data?.message || "Your order is not marked as paid yet. Please wait and check My Orders again before attempting another payment, so you do not pay twice.";
         }
       }
     }
