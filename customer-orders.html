@@ -34,6 +34,16 @@
       </div>
       <a class="account-shop-link" href="index.html#new-arrivals">Explore the collection ↗</a>
     </section>
+    <section class="profile-details" aria-labelledby="profileDetailsTitle">
+      <div class="profile-details-heading"><p class="eyebrow">YOUR ACCOUNT</p><h2 id="profileDetailsTitle">Your details</h2><p>Keep your contact information up to date.</p></div>
+      <form id="profileDetailsForm" class="profile-details-form">
+        <label for="profileFullName">Full name</label>
+        <input id="profileFullName" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+        <label for="profilePhone">Contact phone number <span>(optional)</span></label>
+        <input id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="e.g. 08012345678">
+        <div class="profile-save-row"><button id="saveProfileButton" type="submit">Save details</button><p id="profileSaveMessage" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
     <nav class="account-shortcuts" aria-label="Account shortcuts">
       <a href="#ordersList"><span>01</span><strong>Order history</strong><small>Review your purchases</small></a>
       <a href="index.html#new-arrivals"><span>02</span><strong>Shop collection</strong><small>Discover new pieces</small></a>
