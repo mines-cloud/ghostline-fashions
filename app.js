@@ -98,6 +98,8 @@ let categories = [];
 let activeCategory = "All";
 let searchTerm = "";
 let productSort = "featured";
+let savedOnly = false;
+let savedProducts = new Set(JSON.parse(localStorage.getItem("ghostline-saved-products") || "[]").map(String));
 let productDetailReturnFocus = null;
 
 let cart = JSON.parse(localStorage.getItem("ghostline-cart") || "[]");
@@ -146,14 +148,15 @@ function renderProducts(){
     const category = categories.find(c => c.id === p.category_id);
     const matchesCategory = activeCategory === "All" || p.category_id === activeCategory;
     const searchable = [p.name, p.description, category?.name, ...(p.colours||[]), ...(p.sizes||[])].filter(Boolean).join(" ").toLocaleLowerCase();
-    return matchesCategory && (!term || searchable.includes(term));
+    return matchesCategory && (!term || searchable.includes(term)) && (!savedOnly || savedProducts.has(String(p.id)));
   });
   if(productSort==="price-low")shown.sort((a,b)=>Number(a.price_ngn)-Number(b.price_ngn));
   else if(productSort==="price-high")shown.sort((a,b)=>Number(b.price_ngn)-Number(a.price_ngn));
   else if(productSort==="name")shown.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const count=document.getElementById("resultsCount");
-  if(count)count.textContent=shown.length===products.length?`Showing all ${shown.length} ${shown.length===1?"piece":"pieces"}`:`Showing ${shown.length} of ${products.length} ${products.length===1?"piece":"pieces"}`;
-  grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image" data-details="${p.id}" role="button" tabindex="0" aria-label="View ${p.name} details"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="product-variant-summary">${(p.sizes||[]).length?`${p.sizes.length} sizes`:""}${(p.sizes||[]).length&&(p.colours||[]).length?" · ":""}${(p.colours||[]).length?`${p.colours.length} colours`:""}</p></div><p class="product-stock">${Number(p.stock_quantity)<=0?"Currently out of stock":Number(p.stock_quantity)<=3?`Only ${Number(p.stock_quantity)} left`:"Available now"}</p></div><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||`<div class="empty-results"><p>No pieces found for that search.</p><button type="button" class="button button-dark" id="clearProductFilters">Clear search and filters</button></div>`;
+  if(count)count.textContent=savedOnly?`Showing ${shown.length} saved ${shown.length===1?"piece":"pieces"}`:shown.length===products.length?`Showing all ${shown.length} ${shown.length===1?"piece":"pieces"}`:`Showing ${shown.length} of ${products.length} ${products.length===1?"piece":"pieces"}`;
+  const savedButton=document.getElementById("savedOnlyButton");if(savedButton){savedButton.textContent=`${savedOnly?"♥":"♡"} Saved pieces (${savedProducts.size})`;savedButton.setAttribute("aria-pressed",String(savedOnly));}
+  grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image" data-details="${p.id}" role="button" tabindex="0" aria-label="View ${p.name} details"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="product-variant-summary">${(p.sizes||[]).length?`${p.sizes.length} sizes`:""}${(p.sizes||[]).length&&(p.colours||[]).length?" · ":""}${(p.colours||[]).length?`${p.colours.length} colours`:""}</p></div><p class="product-stock">${Number(p.stock_quantity)<=0?"Currently out of stock":Number(p.stock_quantity)<=3?`Only ${Number(p.stock_quantity)} left`:"Available now"}</p></div><button type="button" class="save-product" data-save="${p.id}" aria-pressed="${savedProducts.has(String(p.id))}" aria-label="${savedProducts.has(String(p.id))?"Remove":"Save"} ${p.name}">${savedProducts.has(String(p.id))?"♥ Saved":"♡ Save"}</button><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||`<div class="empty-results"><p>No pieces found for that search.</p><button type="button" class="button button-dark" id="clearProductFilters">Clear search and filters</button></div>`;
 }
 async function loadStoreProducts(){
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
@@ -226,6 +229,8 @@ function renderCart(){
 grid.addEventListener("change",e=>{const colourId=e.target.dataset.colourFor;if(colourId){const product=products.find(x=>String(x.id)===colourId);const selected=(product?.colours||[]).indexOf(e.target.value);const gallery=product?.gallery_urls||[];const next=product?.colour_images?.[e.target.value]||(selected>0?gallery[gallery.length-selected]:product?.image_url);const img=grid.querySelector(`[data-product-image="${colourId}"]`);if(img&&next)img.src=next;}const id=e.target.dataset.sizeFor;if(!id)return;const p=products.find(x=>String(x.id)===id);const display=grid.querySelector(`[data-price-for="${id}"]`);if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".product-image[data-details]")){e.preventDefault();openProductDetails(e.target.dataset.details);}});
 grid.addEventListener("click",e=>{
+  const saveButton=e.target.closest("[data-save]");
+  if(saveButton){const id=String(saveButton.dataset.save);if(savedProducts.has(id))savedProducts.delete(id);else savedProducts.add(id);localStorage.setItem("ghostline-saved-products",JSON.stringify([...savedProducts]));renderProducts();return;}
   if(e.target.id==="clearProductFilters"){activeCategory="All";searchTerm="";document.getElementById("productSearch").value="";document.querySelectorAll(".filter").forEach(b=>{const active=b.dataset.category==="All";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});renderProducts();return;}
   const detailId=e.target.closest("[data-details]")?.dataset.details;
   if(detailId){openProductDetails(detailId);return;}
@@ -278,6 +283,7 @@ document.getElementById("productSort").addEventListener("change",e=>{
   productSort=e.target.value;
   renderProducts();
 });
+document.getElementById("savedOnlyButton").addEventListener("click",()=>{savedOnly=!savedOnly;renderProducts();});
 const drawer=document.getElementById("cartDrawer"),overlay=document.getElementById("overlay");
 function openCart(){drawer.classList.add("open");overlay.classList.add("show");drawer.setAttribute("aria-hidden","false");document.getElementById("closeCart")?.focus()}
 function closeCart(){if(!drawer.classList.contains("open"))return;drawer.classList.remove("open");overlay.classList.remove("show");drawer.setAttribute("aria-hidden","true");document.getElementById("cartButton")?.focus()}
