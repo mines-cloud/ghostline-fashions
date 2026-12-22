@@ -30,15 +30,20 @@ function setAuthMode(mode) {
   document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("active", button.dataset.authMode === mode));
   authMessage.textContent = "";
 }
+let authReturnFocus = null;
 function openAuth(mode = "signin") {
+  authReturnFocus = document.activeElement;
   setAuthMode(mode);
   authModal.classList.add("open");
   authModal.setAttribute("aria-hidden", "false");
+  authForm.elements.email?.focus();
 }
 if (new URLSearchParams(window.location.search).get("signin") === "1") openAuth("signin");
 function closeAuth() {
   authModal.classList.remove("open");
   authModal.setAttribute("aria-hidden", "true");
+  if (authReturnFocus?.isConnected) authReturnFocus.focus();
+  authReturnFocus = null;
 }
 accountButton.addEventListener("click", async () => {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -180,11 +185,13 @@ function renderCheckoutSummary(){
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
   summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><small>Delivery cost will be confirmed separately.</small>`;
 }
+let checkoutReturnFocus = null;
 async function openCheckout(){
   if(!cart.length){window.alert("Your shopping bag is empty.");return;}
   const {data:{user},error}=await supabase.auth.getUser();
   if(error||!user){closeCart();openAuth("signin");authMessage.textContent="Please sign in to continue to checkout. Your bag will be saved.";return;}
   closeCart();
+  checkoutReturnFocus = document.getElementById("cartButton");
   renderCheckoutSummary();
   const checkoutForm = document.getElementById("checkoutForm");
   const savedAddress = user.user_metadata?.shipping_address || {};
@@ -206,10 +213,13 @@ async function openCheckout(){
   document.getElementById("checkoutMessage").textContent="";
   const modal=document.getElementById("checkoutModal");
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+  checkoutForm.elements.full_name?.focus();
 }
 function closeCheckout(){
   const modal=document.getElementById("checkoutModal");
   modal.classList.remove("open");modal.setAttribute("aria-hidden","true");
+  if (checkoutReturnFocus?.isConnected) checkoutReturnFocus.focus();
+  checkoutReturnFocus = null;
 }
 document.getElementById("closeCheckout").addEventListener("click",closeCheckout);
 document.getElementById("finishCheckout").addEventListener("click",closeCheckout);
