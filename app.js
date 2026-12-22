@@ -319,10 +319,21 @@ menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains(
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
 document.addEventListener("pointerdown",event=>{if(mainNav.classList.contains("open")&&!mainNav.contains(event.target)&&!menuToggle.contains(event.target))setMenuOpen(false);});
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();else if(drawer.classList.contains("open"))closeCart();return;}
-  if(event.key!=="Tab")return;
   const detail=document.getElementById("productDetailModal");
-  const activeDialog=detail?.classList.contains("open")?detail:drawer.classList.contains("open")?drawer:null;
+  const checkout=document.getElementById("checkoutModal");
+  if(event.key==="Escape"){
+    setMenuOpen(false);
+    if(checkout?.classList.contains("open"))closeCheckout();
+    else if(authModal.classList.contains("open"))closeAuth();
+    else if(detail?.classList.contains("open"))closeProductDetails();
+    else if(drawer.classList.contains("open"))closeCart();
+    return;
+  }
+  if(event.key!=="Tab")return;
+  const activeDialog=checkout?.classList.contains("open")?checkout:
+    authModal.classList.contains("open")?authModal:
+    detail?.classList.contains("open")?detail:
+    drawer.classList.contains("open")?drawer:null;
   if(!activeDialog)return;
   const focusable=[...activeDialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
   if(!focusable.length){event.preventDefault();return;}
