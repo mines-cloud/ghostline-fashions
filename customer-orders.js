@@ -104,6 +104,7 @@ async function loadOrders() {
   }
   const { data: notifications, error: notificationsError } = await supabase.from("customer_notifications")
     .select("id,title,message,event_type,created_at,order_id")
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(20);
   if (!notificationsError) renderNotifications(notifications || []);
