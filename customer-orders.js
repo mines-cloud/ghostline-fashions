@@ -24,6 +24,8 @@ function renderNotifications(notifications) {
   ).join("");
 }
 
+function stepIsCurrent(index, progress) { return index === progress; }
+
 function renderOrders(orders, items) {
   if (!orders.length) {
     message.hidden = true;
@@ -39,8 +41,12 @@ function renderOrders(orders, items) {
       const choices = [item.selected_size, item.selected_colour].filter(Boolean).join(" · ");
       return '<div class="customer-order-item"><div><strong>' + escapeHtml(item.product_name) + '</strong><br><span>' + escapeHtml(choices || "Standard") + ' × ' + Number(item.quantity) + '</span></div><strong>' + money(Number(item.unit_price_ngn) * Number(item.quantity)) + '</strong></div>';
     }).join("");
-    const progressHtml = status === "cancelled" ? "" : '<div class="order-progress" aria-label="Order progress">' + [0,1,2,3].map(step => '<span class="' + (step <= progress ? "done" : "") + '"></span>').join("") + '</div>';
-    return '<article class="customer-order"><div class="customer-order-top"><div><div class="customer-order-number">' + escapeHtml(order.order_number) + '</div><div class="customer-order-date">' + escapeHtml(dateLabel(order.created_at)) + '</div><div class="order-tags"><span class="order-tag ' + (payment === "paid" ? "paid" : "unpaid") + '">Payment: ' + escapeHtml(statusLabel(payment)) + '</span><span class="order-tag ' + (status === "pending" ? "pending" : "") + '">Order: ' + escapeHtml(statusLabel(status)) + '</span></div></div><div class="order-total">' + money(order.total_ngn) + '<small>Order total</small></div></div><div class="customer-order-items">' + (lines || '<span>No item details available.</span>') + '</div><div class="customer-order-bottom"><span>Delivery progress</span><strong>' + escapeHtml(statusLabel(status)) + '</strong></div>' + progressHtml + '</article>';
+    const progressLabels = ["Order placed", "Processing", "Shipped", "Delivered"];
+    const progressHtml = status === "cancelled"
+      ? '<p class="order-cancelled-note">This order was cancelled. If you believe this is a mistake, please contact Ghostline Fashions.</p>'
+      : '<div class="order-progress" role="img" aria-label="Order progress: ' + escapeHtml(progressLabels.map((label,index)=>index<=progress?label+" complete":label).join(", ")) + '">' + [0,1,2,3].map(step => '<span class="' + (step <= progress ? "done" : "") + '"></span>').join("") + '</div><div class="order-progress-labels">' + progressLabels.map((label,index)=>'<span class="' + (stepIsCurrent(index,progress) ? "current" : "") + '">' + label + '</span>').join("") + '</div>';
+    const paymentNote = payment === "paid" ? "Payment confirmed." : payment === "failed" ? "Payment was not completed. Please contact us for help." : "Payment is not yet confirmed.";
+    return '<article class="customer-order"><div class="customer-order-top"><div><div class="customer-order-number">' + escapeHtml(order.order_number) + '</div><div class="customer-order-date">Placed ' + escapeHtml(dateLabel(order.created_at)) + '</div><div class="order-tags"><span class="order-tag ' + (payment === "paid" ? "paid" : "unpaid") + '">Payment: ' + escapeHtml(statusLabel(payment)) + '</span><span class="order-tag ' + (status === "pending" ? "pending" : "") + '">Order: ' + escapeHtml(statusLabel(status)) + '</span></div></div><div class="order-total">' + money(order.total_ngn) + '<small>Order total</small></div></div><div class="customer-order-items">' + (lines || '<span>No item details available.</span>') + '</div><div class="customer-order-bottom"><span>Delivery progress</span><strong>' + escapeHtml(statusLabel(status)) + '</strong></div><p class="order-payment-note">' + escapeHtml(paymentNote) + '</p>' + progressHtml + '</article>';
   }).join("");
   message.hidden = true;
 }
@@ -90,4 +96,12 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
   window.location.href = "index.html";
 });
 document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("refreshOrders").addEventListener("click", async () => {
+  const button = document.getElementById("refreshOrders");
+  button.disabled = true;
+  button.textContent = "Refreshing…";
+  await loadOrders();
+  button.disabled = false;
+  button.textContent = "Refresh order updates ↻";
+});
 loadOrders();
