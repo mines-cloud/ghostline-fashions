@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin.html
+Disallow: /customer-orders.html
+Disallow: /payment-callback.html
+
+Sitemap: https://ghostlinefashions.dpdns.org/sitemap.xml
