@@ -110,3 +110,22 @@
  .orders-page .orders-main>.account-shortcuts{margin-bottom:42px!important}
  .orders-page .orders-main>.orders-intro{margin-bottom:34px!important;padding-top:6px!important}
 }
+
+
+/* Final account page flow: never allow the shortcut panel to cover My Orders */
+.orders-page .orders-main{display:flow-root!important;overflow:visible!important}
+.orders-page .orders-main>.account-welcome,
+.orders-page .orders-main>.orders-intro,
+.orders-page .orders-main>.account-shortcuts,
+.orders-page .orders-main>.profile-details{display:block;position:static!important;float:none!important;clear:both!important;transform:none!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important}
+.orders-page .orders-main>.account-welcome{display:flex!important;margin:0 0 34px!important}
+.orders-page .orders-main>.orders-intro{display:block!important;margin:0 0 26px!important;padding:0!important;z-index:auto!important}
+.orders-page .orders-main>.account-shortcuts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0 0 48px!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+.orders-page .orders-main>.account-shortcuts>a{display:flex!important;position:static!important;float:none!important;transform:none!important;min-width:0!important;min-height:112px!important;height:auto!important;margin:0!important;box-sizing:border-box!important}
+.orders-page .orders-main>.profile-details{margin-top:0!important}
+@media(max-width:600px){
+ .orders-page .orders-main>.account-welcome{margin-bottom:28px!important}
+ .orders-page .orders-main>.orders-intro{margin:0 0 22px!important;padding:0 0 8px!important}
+ .orders-page .orders-main>.account-shortcuts{grid-template-columns:1fr!important;gap:9px!important;margin:0 0 48px!important}
+ .orders-page .orders-main>.account-shortcuts>a{min-height:0!important;padding:14px 16px!important}
+}
