@@ -452,3 +452,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .skip-link{position:fixed;top:10px;left:10px;z-index:100;background:var(--ink);color:#fff;padding:12px 16px;font-size:12px;transform:translateY(-160%);transition:transform .18s ease}
 .skip-link:focus{transform:translateY(0);outline:2px solid var(--gold);outline-offset:3px}
 #main-content:focus{outline:none}
+
+
+/* A quiet, always-available way to reset product browsing */
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px;margin:16px 0 10px}
+.results-toolbar .results-count{margin:0}
+.clear-product-filters{flex:0 0 auto;padding:8px 11px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:10px;letter-spacing:.35px;cursor:pointer;transition:border-color .2s,color .2s}
+.clear-product-filters:hover{border-color:var(--gold);color:var(--ink)}
+.clear-product-filters:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:600px){.results-toolbar{align-items:flex-start}.clear-product-filters{padding:8px 9px;font-size:9px}}
