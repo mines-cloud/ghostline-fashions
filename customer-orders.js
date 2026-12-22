@@ -80,6 +80,10 @@ async function loadOrders() {
   document.getElementById("accountGreeting").textContent = "Welcome, " + firstName + ".";
   document.getElementById("accountEmail").textContent = user.email || "Your Ghostline account";
   document.getElementById("accountInitials").textContent = initials;
+  const profileName = document.getElementById("profileFullName");
+  const profilePhone = document.getElementById("profilePhone");
+  if (profileName) profileName.value = fullName;
+  if (profilePhone) profilePhone.value = String(user.user_metadata?.phone || "");
   const { data: orders, error } = await supabase.from("orders")
     .select("id,order_number,status,payment_status,total_ngn,created_at")
     .eq("user_id", user.id)
@@ -140,6 +144,40 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
   if (error) { message.hidden = false; message.textContent = error.message; return; }
   window.location.href = "index.html";
 });
+const profileForm = document.getElementById("profileDetailsForm");
+if (profileForm) {
+  profileForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const saveButton = document.getElementById("saveProfileButton");
+    const status = document.getElementById("profileSaveMessage");
+    const fullName = document.getElementById("profileFullName").value.trim();
+    const phone = document.getElementById("profilePhone").value.trim();
+    if (!fullName) {
+      status.textContent = "Please enter your full name.";
+      return;
+    }
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving…";
+    status.textContent = "";
+    const { data, error } = await supabase.auth.updateUser({
+      data: { full_name: fullName, phone }
+    });
+    saveButton.disabled = false;
+    saveButton.textContent = "Save details";
+    if (error) {
+      status.textContent = "We could not save your details. Please try again.";
+      console.error("Profile details could not be saved:", error.message);
+      return;
+    }
+    const savedName = String(data.user?.user_metadata?.full_name || fullName).trim();
+    const first = savedName.split(/\\s+/)[0];
+    const savedInitials = savedName.split(/\\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "G";
+    document.getElementById("accountGreeting").textContent = "Welcome, " + first + ".";
+    document.getElementById("accountInitials").textContent = savedInitials;
+    status.textContent = "Your details have been saved.";
+  });
+}
+
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("refreshOrders").addEventListener("click", async () => {
   const button = document.getElementById("refreshOrders");
