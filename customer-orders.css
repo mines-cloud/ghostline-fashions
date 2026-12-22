@@ -98,3 +98,16 @@
   .orders-page .account-shortcuts>a>span{grid-row:1 / span 2;align-self:center;margin:0}
   .orders-page .account-shortcuts>a strong,.orders-page .account-shortcuts>a small{grid-column:2}
 }
+
+
+/* Prevent the shortcut cards from sitting over order updates or any later section */
+.orders-page .orders-main>*{position:relative!important;float:none!important;inset:auto!important;transform:none!important;clear:both!important;box-sizing:border-box}
+.orders-page .orders-main>.account-shortcuts{margin-bottom:48px!important}
+.orders-page .orders-main>.orders-message{display:block;position:relative!important;min-height:0;height:auto!important;margin:0 0 24px!important;padding:18px 12px!important;line-height:1.6}
+.orders-page .orders-main>.notifications-section{display:block;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 38px!important;clear:both!important}
+.orders-page .orders-main>.order-filter-bar{position:relative!important;width:100%!important;height:auto!important;margin:0 0 20px!important}
+.orders-page .orders-main>.order-status-guide,
+.orders-page .orders-main>.orders-list{position:relative!important;width:100%!important;height:auto!important;clear:both!important}
+.orders-page .notifications-heading{position:static!important;margin:0 0 14px!important}
+.orders-page .notifications-list{position:static!important}
+@media(max-width:600px){.orders-page .orders-main>.account-shortcuts{margin-bottom:36px!important}.orders-page .orders-main>.notifications-section{margin-bottom:30px!important}}
