@@ -64,3 +64,5 @@
 .profile-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .profile-address-grid>div{display:grid;gap:8px}
 @media(max-width:420px){.profile-address-grid{grid-template-columns:1fr;gap:8px}}
+
+.order-status-guide{margin:0 0 24px;padding:20px 22px;background:var(--cream);border:1px solid var(--line)}.order-status-guide>.eyebrow{margin:0 0 14px}.order-status-guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.order-status-guide-grid strong{font-size:11px}.order-status-guide-grid p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}@media(max-width:600px){.order-status-guide{padding:17px 15px}.order-status-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
