@@ -184,8 +184,8 @@ if (profileForm) {
       return;
     }
     const savedName = String(data.user?.user_metadata?.full_name || fullName).trim();
-    const first = savedName.split(/\\s+/)[0];
-    const savedInitials = savedName.split(/\\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "G";
+    const first = savedName.split(/\s+/)[0];
+    const savedInitials = savedName.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "G";
     document.getElementById("accountGreeting").textContent = "Welcome, " + first + ".";
     document.getElementById("accountInitials").textContent = savedInitials;
     status.textContent = "Your details have been saved.";
