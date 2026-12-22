@@ -190,8 +190,8 @@ const deliveryFeesByState = {
   "Cross River":14000, Bayelsa:14000
 };
 function getDeliveryFee(state){
-  const key=String(state||"").trim().toLowerCase().replace(/[^a-z]/g,"");
-  const match=Object.entries(deliveryFeesByState).find(([name])=>name.toLowerCase().replace(/[^a-z]/g,"")===key || (name==="FCT"&&key==="abuja"));
+  const key=String(state||"").trim().toLowerCase().replace(/[^a-z]/g,"").replace(/state$/,"");
+  const match=Object.entries(deliveryFeesByState).find(([name])=>name.toLowerCase().replace(/[^a-z]/g,"")===key || (name==="FCT"&&["abuja","fctabuja","federalcapitalterritory"].includes(key)));
   return match ? match[1] : null;
 }
 function renderCheckoutSummary(stateValue=""){
