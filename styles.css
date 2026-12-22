@@ -246,3 +246,7 @@
 .faq-item p{margin:0;padding:0 25px 22px 0;color:var(--muted);font-size:12px;line-height:1.9}
 .faq-item a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 @media(max-width:700px){.faq-section{grid-template-columns:1fr;gap:28px;padding:70px 6%}.faq-intro h2{max-width:460px}.faq-item summary{font-size:12px}}
+
+
+/* Footer back-to-top link */
+.back-to-top{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#c6ad82;text-decoration:none;white-space:nowrap;transition:color .2s,transform .2s}.back-to-top:hover{color:#fff;transform:translateY(-2px)}
