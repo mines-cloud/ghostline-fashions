@@ -198,7 +198,7 @@ function normalizeDeliveryState(state){
   const raw=String(state||"").trim();
   const key=raw.toLowerCase().replace(/[^a-z]/g,"");
   if(["abuja","fct","fctabuja","federalcapitalterritory"].includes(key)) return "FCT";
-  return raw.replace(/\\s+state$/i,"").trim();
+  return raw.replace(/\s+state$/i,"").trim();
 }
 function renderCheckoutSummary(stateValue=""){
   const summary=document.getElementById("checkoutSummary");
