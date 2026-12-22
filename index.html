@@ -114,7 +114,6 @@
       <div><p class="eyebrow">THE SIGNATURE COLLECTION</p><h2>Less, but<br><em>better.</em></h2><p>Build a wardrobe around pieces you will reach for again and again.</p><a class="button button-dark" href="#new-arrivals">Shop the edit <span>↗</span></a></div>
     </section>
 
-
     <section class="brand-manifesto" aria-label="The Ghostline point of view">
       <p class="eyebrow">BEYOND THE ORDINARY</p>
       <h2>Your style. Your story.<br><em>Make it unmistakably yours.</em></h2>
@@ -142,7 +141,7 @@
         </details>
         <details class="faq-item">
           <summary>How is delivery charged?</summary>
-          <p>Delivery cost is confirmed separately based on the delivery destination. The delivery amount will be communicated with your order details.</p>
+          <p>Delivery is not included in the item subtotal or Paystack payment amount. The delivery charge is confirmed separately based on your delivery destination and will be communicated to you.</p>
         </details>
         <details class="faq-item">
           <summary>What if my order arrives damaged, defective, or incorrect?</summary>
@@ -168,7 +167,6 @@
       <p class="form-message" id="newsletterMessage" aria-live="polite"></p>
     </section>
   </main>
-
 
   <section class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="auth-panel">
@@ -199,7 +197,7 @@
           <label>Address line 2 (optional)<input name="address_line2" autocomplete="address-line2"></label>
           <div class="checkout-two"><label>City / Town<input name="city" autocomplete="address-level2" required></label><label>State<input name="state" autocomplete="address-level1" required></label></div>
           <div class="checkout-two"><label>Postal code (optional)<input name="postal_code" autocomplete="postal-code"></label><label>Country<input name="country" value="Nigeria" autocomplete="country-name" required></label></div>
-          <p class="checkout-note">After you submit your delivery details, you’ll be redirected to Paystack to complete payment securely. Your order is confirmed only after payment is verified.</p>
+          <p class="checkout-note">Delivery is not included in the item subtotal or Paystack payment amount. We’ll confirm the delivery charge separately based on your delivery destination.</p>
           <p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
           <button class="button button-dark checkout-submit" id="checkoutSubmit" type="submit">Place order request</button>
         </form>
@@ -211,7 +209,7 @@
   <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
     <div class="cart-heading"><h2 id="cartTitle">Your bag</h2><button id="closeCart" aria-label="Close bag">×</button></div>
     <div id="cartItems" class="cart-items"></div>
-    <div class="cart-footer"><div><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div><p>The subtotal covers your items only. Delivery cost is calculated separately from your delivery destination and will be communicated to you.</p><button class="button button-dark" id="checkoutButton">Continue to checkout</button></div>
+    <div class="cart-footer"><div><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div><p>The subtotal covers your items only. Delivery is not included and will be confirmed separately based on your delivery destination.</p><button class="button button-dark" id="checkoutButton">Continue to checkout</button></div>
   </aside>
   <div class="overlay" id="overlay"></div>
 
