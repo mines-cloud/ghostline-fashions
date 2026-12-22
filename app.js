@@ -208,9 +208,11 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
 });
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
-  document.getElementById("cartCount").textContent=cart.reduce((n,i)=>n+i.quantity,0);
-  document.getElementById("cartSubtotal").textContent=money(cart.reduce((n,i)=>n+i.price*i.quantity,0));
-  document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><div><strong>${i.name}</strong><p>${i.size||"Size not selected"} · ${i.colour||"Colour not selected"}</p><p>${money(i.price)} × ${i.quantity}</p></div><button data-remove="${i.cartKey||i.id}">Remove</button></div>`).join(""):"<p>Your bag is waiting for something special.</p>";
+  const count=cart.reduce((n,i)=>n+Number(i.quantity||0),0);
+  const subtotal=cart.reduce((n,i)=>n+Number(i.price||0)*Number(i.quantity||0),0);
+  document.getElementById("cartCount").textContent=count;
+  document.getElementById("cartSubtotal").textContent=money(subtotal);
+  document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`<article class="cart-row"><div class="cart-row-main"><strong>${i.name}</strong><p>${[i.size,i.colour].filter(Boolean).join(" · ")||"Standard option"}</p><p class="cart-unit-price">${money(i.price)} each</p><div class="cart-quantity" aria-label="Quantity controls"><button type="button" data-quantity="-1" data-cart-key="${i.cartKey||i.id}" aria-label="Decrease quantity">−</button><span>${i.quantity}</span><button type="button" data-quantity="1" data-cart-key="${i.cartKey||i.id}" aria-label="Increase quantity" ${Number(i.quantity)>=Number(i.stock_quantity)?"disabled":""}>+</button></div></div><div class="cart-row-side"><strong>${money(Number(i.price)*Number(i.quantity))}</strong><button class="cart-remove" type="button" data-remove="${i.cartKey||i.id}">Remove</button></div></article>`).join(""):`<div class="cart-empty"><p>Your bag is waiting for something special.</p><span>Explore the collection and add a piece you love.</span></div>`;
 }
 grid.addEventListener("change",e=>{const colourId=e.target.dataset.colourFor;if(colourId){const product=products.find(x=>String(x.id)===colourId);const selected=(product?.colours||[]).indexOf(e.target.value);const gallery=product?.gallery_urls||[];const next=product?.colour_images?.[e.target.value]||(selected>0?gallery[gallery.length-selected]:product?.image_url);const img=grid.querySelector(`[data-product-image="${colourId}"]`);if(img&&next)img.src=next;}const id=e.target.dataset.sizeFor;if(!id)return;const p=products.find(x=>String(x.id)===id);const display=grid.querySelector(`[data-price-for="${id}"]`);if(p&&display)showPrice(display,optionPrice(p,e.target.value))});
 grid.addEventListener("click",e=>{
@@ -235,7 +237,22 @@ document.getElementById("productDetailContent").addEventListener("click",e=>{
   if(!p||Number(p.stock_quantity)<=0)return;
   addProductToBag(p,document.getElementById("detailSize")?.value||null,document.getElementById("detailColour")?.value||null);
 });
-document.getElementById("cartItems").addEventListener("click",e=>{const key=e.target.dataset.remove;if(!key)return;cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);saveCart()});
+document.getElementById("cartItems").addEventListener("click",e=>{
+  const key=e.target.dataset.cartKey||e.target.dataset.remove;
+  if(!key)return;
+  const item=cart.find(i=>(i.cartKey||String(i.id))===key);
+  if(!item)return;
+  if(e.target.dataset.quantity){
+    const change=Number(e.target.dataset.quantity);
+    const next=Number(item.quantity)+change;
+    if(change>0&&next>Number(item.stock_quantity)){window.alert("That is the available stock for this item.");return;}
+    if(next<=0)cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);
+    else item.quantity=next;
+  }else if(e.target.dataset.remove){
+    cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);
+  }else return;
+  saveCart();
+});
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.category)return;
   activeCategory = e.target.dataset.category;
