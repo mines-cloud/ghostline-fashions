@@ -302,3 +302,20 @@
 .detail-image{height:clamp(320px,42vw,460px)}
 .detail-copy{padding:12px 0 6px}
 @media(max-width:650px){.product-detail-panel{padding:48px 20px 24px;max-height:94vh}.detail-image{height:300px;min-height:260px}}
+
+
+/* Ghostline brand story */
+.story-section{max-width:none;padding:105px 9% 100px;text-align:left;display:grid;grid-template-columns:1fr 1fr;column-gap:9%;row-gap:58px;align-items:start}
+.story-heading h2{font-family:"Playfair Display",serif;font-size:clamp(35px,4.5vw,56px);font-weight:500;line-height:1.18;margin:18px 0 0}
+.story-heading h2 em{color:#9a8056;font-weight:500}
+.story-copy{padding-top:25px}
+.story-copy p{color:var(--muted);font-size:13px;line-height:2;margin:0 0 16px}
+.story-copy .story-lead{color:var(--ink);font-family:"Playfair Display",serif;font-size:19px;line-height:1.65}
+.story-link{display:inline-flex;gap:18px;align-items:center;margin-top:12px;padding-bottom:8px;border-bottom:1px solid var(--gold);font-size:11px;letter-spacing:.4px}
+.story-values{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.story-values article{padding:25px 28px 0 0}
+.story-values article+article{border-left:1px solid var(--line);padding-left:28px}
+.story-values article>span{font-size:10px;letter-spacing:1.5px;color:#9a8056}
+.story-values h3{font-family:"Playfair Display",serif;font-size:19px;font-weight:500;margin:13px 0 8px}
+.story-values article p{max-width:260px;color:var(--muted);font-size:12px;line-height:1.8;margin:0}
+@media(max-width:650px){.story-section{padding:75px 7%;grid-template-columns:1fr;row-gap:22px}.story-copy{padding-top:0}.story-values{grid-template-columns:1fr;row-gap:0;margin-top:18px}.story-values article,.story-values article+article{border-left:0;border-top:1px solid var(--line);padding:20px 0}.story-values article:first-child{border-top:0}}
