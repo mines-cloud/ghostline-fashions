@@ -100,14 +100,13 @@
 }
 
 
-/* Prevent the shortcut cards from sitting over order updates or any later section */
-.orders-page .orders-main>*{position:relative!important;float:none!important;inset:auto!important;transform:none!important;clear:both!important;box-sizing:border-box}
-.orders-page .orders-main>.account-shortcuts{margin-bottom:48px!important}
-.orders-page .orders-main>.orders-message{display:block;position:relative!important;min-height:0;height:auto!important;margin:0 0 24px!important;padding:18px 12px!important;line-height:1.6}
-.orders-page .orders-main>.notifications-section{display:block;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 38px!important;clear:both!important}
-.orders-page .orders-main>.order-filter-bar{position:relative!important;width:100%!important;height:auto!important;margin:0 0 20px!important}
-.orders-page .orders-main>.order-status-guide,
-.orders-page .orders-main>.orders-list{position:relative!important;width:100%!important;height:auto!important;clear:both!important}
-.orders-page .notifications-heading{position:static!important;margin:0 0 14px!important}
-.orders-page .notifications-list{position:static!important}
-@media(max-width:600px){.orders-page .orders-main>.account-shortcuts{margin-bottom:36px!important}.orders-page .orders-main>.notifications-section{margin-bottom:30px!important}}
+/* Keep the welcome, shortcut cards and My Orders heading in clearly separated rows */
+.orders-page .orders-main>.account-welcome{display:flex!important;position:static!important;float:none!important;transform:none!important;clear:both!important;margin-bottom:28px!important}
+.orders-page .orders-main>.account-shortcuts{display:grid!important;position:static!important;float:none!important;transform:none!important;clear:both!important;height:auto!important;margin:0 0 58px!important}
+.orders-page .orders-main>.orders-intro{display:block!important;position:static!important;float:none!important;transform:none!important;clear:both!important;width:100%!important;height:auto!important;margin:0 0 42px!important;padding-top:8px!important}
+.orders-page .orders-main>.orders-intro h1{display:block;position:static;margin:14px 0;line-height:1.15}
+@media(max-width:600px){
+ .orders-page .orders-main>.account-welcome{margin-bottom:22px!important}
+ .orders-page .orders-main>.account-shortcuts{margin-bottom:42px!important}
+ .orders-page .orders-main>.orders-intro{margin-bottom:34px!important;padding-top:6px!important}
+}
