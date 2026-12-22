@@ -421,3 +421,28 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
   .checkout-note{font-size:12px}
   .checkout-panel{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 }
+
+
+/* The Ghostline Promise — reassurance between the hero and shopping guide */
+.ghostline-promise{padding:76px 8% 82px;background:#fff;border-bottom:1px solid var(--line)}
+.promise-heading{text-align:center;margin:0 auto 38px}
+.promise-heading h2{font-size:clamp(32px,3.8vw,44px);line-height:1.2;font-weight:500;margin:14px 0 0}
+.promise-heading h2 em{color:#9a8056;font-weight:500}
+.promise-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px;margin:0 auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.promise-item{padding:26px 28px 28px;text-align:center}
+.promise-item+.promise-item{border-left:1px solid var(--line)}
+.promise-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 15px;border:1px solid #d8c9ae;border-radius:50%;color:#9a8056;font-family:"Playfair Display",serif;font-size:22px}
+.promise-item h3{font-family:"Playfair Display",serif;font-size:19px;font-weight:500;margin:0 0 9px}
+.promise-item p{max-width:265px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.85}
+.promise-item a{display:inline-block;margin-top:12px;padding-bottom:4px;border-bottom:1px solid var(--gold);font-size:10px}
+@media(max-width:650px){
+  .ghostline-promise{padding:62px 7% 66px}
+  .promise-heading{margin-bottom:28px}
+  .promise-grid{grid-template-columns:1fr}
+  .promise-item{padding:22px 10px;text-align:left;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:15px;align-items:center}
+  .promise-item+.promise-item{border-left:0;border-top:1px solid var(--line)}
+  .promise-icon{grid-row:1/4;margin:0}
+  .promise-item h3{margin:0 0 5px}
+  .promise-item p{max-width:none;margin:0}
+  .promise-item a{width:max-content;margin-top:8px}
+}
