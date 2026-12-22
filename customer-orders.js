@@ -114,7 +114,21 @@ document.getElementById("orderFilters").addEventListener("click", event => {
   renderOrders(allOrders, allOrderItems);
 });
 
-list.addEventListener("click", async event => {\n  const button = event.target.closest("[data-copy-order]");\n  if (!button) return;\n  const reference = button.dataset.copyOrder;\n  try {\n    await navigator.clipboard.writeText(reference);\n    button.textContent = "Copied ✓";\n    button.disabled = true;\n    setTimeout(() => { button.textContent = "Copy reference"; button.disabled = false; }, 1800);\n  } catch {\n    button.textContent = "Copy unavailable";\n  }\n});\n\ndocument.getElementById("signOutButton").addEventListener("click", async () => {
+list.addEventListener("click", async event => {
+  const button = event.target.closest("[data-copy-order]");
+  if (!button) return;
+  const reference = button.dataset.copyOrder;
+  try {
+    await navigator.clipboard.writeText(reference);
+    button.textContent = "Copied ✓";
+    button.disabled = true;
+    setTimeout(() => { button.textContent = "Copy reference"; button.disabled = false; }, 1800);
+  } catch {
+    button.textContent = "Copy unavailable";
+  }
+});
+
+document.getElementById("signOutButton").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) { message.hidden = false; message.textContent = error.message; return; }
   window.location.href = "index.html";
