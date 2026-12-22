@@ -161,6 +161,8 @@ function renderProducts(){
   grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image" data-details="${p.id}" role="button" tabindex="0" aria-label="View ${p.name} details"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="product-variant-summary">${(p.sizes||[]).length?`${p.sizes.length} sizes`:""}${(p.sizes||[]).length&&(p.colours||[]).length?" · ":""}${(p.colours||[]).length?`${p.colours.length} colours`:""}</p></div><p class="product-stock">${Number(p.stock_quantity)<=0?"Currently out of stock":Number(p.stock_quantity)<=3?`Only ${Number(p.stock_quantity)} left`:"Available now"}</p></div><button type="button" class="save-product" data-save="${p.id}" aria-pressed="${savedProducts.has(String(p.id))}" aria-label="${savedProducts.has(String(p.id))?"Remove":"Save"} ${p.name}">${savedProducts.has(String(p.id))?"♥ Saved":"♡ Save"}</button><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||`<div class="empty-results"><p>No pieces found for that search.</p><button type="button" class="button button-dark" id="clearProductFilters">Clear search and filters</button></div>`;
 }
 async function loadStoreProducts(){
+  grid.setAttribute("aria-busy","true");
+  grid.innerHTML='<p class="collection-status" role="status">Curating the collection for you…</p>';
   const [{data:categoryData,error:categoryError},{data,error}]=await Promise.all([
     supabase.from("categories").select("id,name,slug").order("name"),
     supabase.from("products").select("id,name,description,price_ngn,image_url,gallery_urls,colour_images,category_id,stock_quantity,is_active,sizes,colours,variant_prices").eq("is_active",true).order("created_at",{ascending:false})
@@ -168,9 +170,10 @@ async function loadStoreProducts(){
   if(categoryError){console.error("Could not load store categories:",categoryError.message)}
   categories=categoryData||[];
   renderFilters();
-  if(error){console.error("Could not load store products:",error.message);grid.innerHTML="<p>Our collection is temporarily unavailable. Please refresh shortly.</p>";return}
+  if(error){console.error("Could not load store products:",error.message);grid.removeAttribute("aria-busy");grid.innerHTML='<p class="collection-status" role="status">Our collection is temporarily unavailable. Please refresh shortly.</p>';return}
   products=(data||[]).map(p=>({...p,price_ngn:Number(p.price_ngn),price:Number(p.price_ngn),image:p.image_url||sampleImages[p.name]}));
   renderProducts();
+  grid.removeAttribute("aria-busy");
 }
 function renderCheckoutSummary(){
   const summary=document.getElementById("checkoutSummary");
