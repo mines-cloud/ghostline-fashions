@@ -322,7 +322,8 @@ document.getElementById("cartItems").addEventListener("click",e=>{
   if(e.target.dataset.quantity){
     const change=Number(e.target.dataset.quantity);
     const next=Number(item.quantity)+change;
-    if(change>0&&next>Number(item.stock_quantity)){window.alert("That is the available stock for this item.");return;}
+    const productQuantity=cart.filter(i=>String(i.id)===String(item.id)).reduce((total,i)=>total+Number(i.quantity||0),0);
+    if(change>0&&productQuantity>=Number(item.stock_quantity)){window.alert("Sorry, the available stock for this product is already in your bag.");return;}
     if(next<=0)cart=cart.filter(i=>(i.cartKey||String(i.id))!==key);
     else item.quantity=next;
   }else if(e.target.dataset.remove){
