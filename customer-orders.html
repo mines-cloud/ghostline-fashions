@@ -41,6 +41,19 @@
         <input id="profileFullName" name="full_name" type="text" autocomplete="name" maxlength="100" required>
         <label for="profilePhone">Contact phone number <span>(optional)</span></label>
         <input id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="e.g. 08012345678">
+        <div class="profile-address-heading"><strong>Saved delivery address</strong><span>Used to prefill your next checkout. You can still change it before ordering.</span></div>
+        <label for="profileAddress1">Address line 1</label>
+        <input id="profileAddress1" name="address_line1" autocomplete="address-line1" maxlength="180" placeholder="House number, street or area">
+        <label for="profileAddress2">Address line 2 <span>(optional)</span></label>
+        <input id="profileAddress2" name="address_line2" autocomplete="address-line2" maxlength="180">
+        <div class="profile-address-grid">
+          <div><label for="profileCity">City / Town</label><input id="profileCity" name="city" autocomplete="address-level2" maxlength="100"></div>
+          <div><label for="profileState">State</label><input id="profileState" name="state" autocomplete="address-level1" maxlength="100"></div>
+        </div>
+        <div class="profile-address-grid">
+          <div><label for="profilePostalCode">Postal code <span>(optional)</span></label><input id="profilePostalCode" name="postal_code" autocomplete="postal-code" maxlength="20"></div>
+          <div><label for="profileCountry">Country</label><input id="profileCountry" name="country" autocomplete="country-name" value="Nigeria" maxlength="80"></div>
+        </div>
         <div class="profile-save-row"><button id="saveProfileButton" type="submit">Save details</button><p id="profileSaveMessage" role="status" aria-live="polite"></p></div>
       </form>
     </section>
