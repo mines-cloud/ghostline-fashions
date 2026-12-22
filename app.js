@@ -267,8 +267,8 @@ document.getElementById("productSearch").addEventListener("input",e=>{
   renderProducts();
 });
 const drawer=document.getElementById("cartDrawer"),overlay=document.getElementById("overlay");
-function openCart(){drawer.classList.add("open");overlay.classList.add("show");drawer.setAttribute("aria-hidden","false")}
-function closeCart(){drawer.classList.remove("open");overlay.classList.remove("show");drawer.setAttribute("aria-hidden","true")}
+function openCart(){drawer.classList.add("open");overlay.classList.add("show");drawer.setAttribute("aria-hidden","false");document.getElementById("closeCart")?.focus()}
+function closeCart(){if(!drawer.classList.contains("open"))return;drawer.classList.remove("open");overlay.classList.remove("show");drawer.setAttribute("aria-hidden","true");document.getElementById("cartButton")?.focus()}
 document.getElementById("cartButton").addEventListener("click",openCart);
 document.getElementById("closeCart").addEventListener("click",closeCart);
 overlay.addEventListener("click",closeCart);
@@ -278,6 +278,6 @@ const menuToggle=document.getElementById("menuToggle"),mainNav=document.getEleme
 function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
 menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
-document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();}});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();else if(drawer.classList.contains("open"))closeCart();}});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadStoreProducts();renderCart();
