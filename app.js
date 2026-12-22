@@ -116,6 +116,7 @@ function openProductDetails(productId){
   const colourSelect=content.querySelector("#detailColour");if(colourSelect){colourSelect.addEventListener("change",()=>{const index=colours.indexOf(colourSelect.value);const next=p.colour_images?.[colourSelect.value]||(index>0?gallery[gallery.length-index]:image);const img=document.getElementById("detailProductImage");if(img&&next)img.src=next;});}const modal = document.getElementById("productDetailModal");
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
+  document.getElementById("closeProductDetail")?.focus();
 }
 function closeProductDetails(){
   const modal=document.getElementById("productDetailModal");
@@ -257,6 +258,6 @@ const menuToggle=document.getElementById("menuToggle"),mainNav=document.getEleme
 function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
 menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
-document.addEventListener("keydown",event=>{if(event.key==="Escape")setMenuOpen(false)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();}});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadStoreProducts();renderCart();
