@@ -83,3 +83,18 @@
 .orders-page .orders-main > .profile-details{position:static!important;float:none!important;transform:none!important;clear:both!important;width:100%!important}
 .orders-page .orders-main > .account-shortcuts{display:grid!important;position:static!important;float:none!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:auto!important;margin:0 0 34px!important;clear:both!important}
 .orders-page .account-shortcuts>a{position:relative!important;transform:none!important;height:auto!important}
+
+
+/* Neat, evenly spaced account shortcut cards directly under the welcome panel */
+.orders-page .account-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:14px;margin:0 0 42px!important}
+.orders-page .account-shortcuts>a{min-width:0;min-height:126px;justify-content:flex-start;padding:18px 19px;border:1px solid var(--line);border-radius:2px;background:#fff;box-sizing:border-box}
+.orders-page .account-shortcuts>a>span{display:block;margin-bottom:5px;font-size:9px;letter-spacing:1.5px}
+.orders-page .account-shortcuts>a strong{font-size:13px;line-height:1.4}
+.orders-page .account-shortcuts>a small{font-size:10px;line-height:1.6}
+.orders-page .account-shortcuts>a:hover{border-color:var(--gold);background:var(--cream)}
+@media(max-width:600px){
+  .orders-page .account-shortcuts{grid-template-columns:1fr;gap:9px;margin-bottom:32px!important}
+  .orders-page .account-shortcuts>a{min-height:0;padding:14px 16px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:3px}
+  .orders-page .account-shortcuts>a>span{grid-row:1 / span 2;align-self:center;margin:0}
+  .orders-page .account-shortcuts>a strong,.orders-page .account-shortcuts>a small{grid-column:2}
+}
