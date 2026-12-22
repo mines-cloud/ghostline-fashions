@@ -87,3 +87,8 @@
 /* Navigation usability and keyboard focus */
 .site-header{position:sticky;top:0;z-index:15}
 :where(a,button,input,select,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* Clear product browsing feedback */
+.results-count{max-width:1180px;margin:18px auto 12px;padding:0 2px;color:#777;font-size:11px;letter-spacing:.5px}
+.empty-results{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:55px 20px;text-align:center;background:#fbfaf7}
+.empty-results p{margin:0;color:#5f5b54;font-size:14px}
