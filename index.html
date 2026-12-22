@@ -93,12 +93,12 @@
           <label>Address line 2 (optional)<input name="address_line2" autocomplete="address-line2"></label>
           <div class="checkout-two"><label>City / Town<input name="city" autocomplete="address-level2" required></label><label>State<input name="state" autocomplete="address-level1" required></label></div>
           <div class="checkout-two"><label>Postal code (optional)<input name="postal_code" autocomplete="postal-code"></label><label>Country<input name="country" value="Nigeria" autocomplete="country-name" required></label></div>
-          <p class="checkout-note">This step records your order request. Online payment will be added after we connect a payment provider. Your order will remain unpaid until payment is confirmed.</p>
+          <p class="checkout-note">After you submit your delivery details, you’ll be redirected to Paystack to complete payment securely. Your order is confirmed only after payment is verified.</p>
           <p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
           <button class="button button-dark checkout-submit" id="checkoutSubmit" type="submit">Place order request</button>
         </form>
       </div>
-      <div id="checkoutSuccess" class="checkout-success" hidden><p class="eyebrow">ORDER REQUEST RECEIVED</p><h2>Thank you.</h2><p id="checkoutSuccessText"></p><p>Your order is pending and unpaid. We will add secure online payment before accepting payments through the website.</p><button class="button button-dark" id="finishCheckout" type="button">Continue shopping</button></div>
+      <div id="checkoutSuccess" class="checkout-success" hidden><p class="eyebrow">ORDER REQUEST RECEIVED</p><h2>Thank you.</h2><p id="checkoutSuccessText"></p><p>Your order is awaiting secure payment confirmation.</p><button class="button button-dark" id="finishCheckout" type="button">Continue shopping</button></div>
     </div>
   </section>
 
