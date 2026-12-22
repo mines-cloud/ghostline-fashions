@@ -250,7 +250,10 @@ document.getElementById("closeCart").addEventListener("click",closeCart);
 overlay.addEventListener("click",closeCart);
 document.getElementById("checkoutButton").addEventListener("click",openCheckout);
 document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("newsletterMessage").textContent="Thank you for joining the Ghostline list.";e.target.reset()});
-document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("mainNav").classList.toggle("open"));
-document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
+const menuToggle=document.getElementById("menuToggle"),mainNav=document.getElementById("mainNav");
+function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
+menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")setMenuOpen(false)});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadStoreProducts();renderCart();
