@@ -183,6 +183,21 @@ async function openCheckout(){
   if(error||!user){closeCart();openAuth("signin");authMessage.textContent="Please sign in to continue to checkout. Your bag will be saved.";return;}
   closeCart();
   renderCheckoutSummary();
+  const checkoutForm = document.getElementById("checkoutForm");
+  const savedAddress = user.user_metadata?.shipping_address || {};
+  const checkoutValues = {
+    full_name: user.user_metadata?.full_name || "",
+    phone: user.user_metadata?.phone || "",
+    address_line1: savedAddress.address_line1 || "",
+    address_line2: savedAddress.address_line2 || "",
+    city: savedAddress.city || "",
+    state: savedAddress.state || "",
+    postal_code: savedAddress.postal_code || "",
+    country: savedAddress.country || "Nigeria"
+  };
+  Object.entries(checkoutValues).forEach(([name, value]) => {
+    if (checkoutForm.elements[name]) checkoutForm.elements[name].value = value;
+  });
   document.getElementById("checkoutFormWrap").hidden=false;
   document.getElementById("checkoutSuccess").hidden=true;
   document.getElementById("checkoutMessage").textContent="";
