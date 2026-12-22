@@ -571,3 +571,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
  .faq-page-item summary:after{top:14px}
  .faq-page-item>p{font-size:11px;padding-right:8px}
 }
+
+.faq-more-link{max-width:1000px;margin:26px auto 0;padding:0 7%;text-align:right}
+.faq-more-link a{display:inline-flex;gap:12px;align-items:center;color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.3px;text-decoration:none;border-bottom:1px solid var(--gold);padding:0 0 8px}
+.faq-more-link a span{color:var(--gold);font-size:15px}
+.faq-more-link a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
