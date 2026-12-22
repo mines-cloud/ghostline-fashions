@@ -334,3 +334,17 @@
 .shop-steps p{font-size:12px;line-height:1.9;color:var(--muted);margin:0;max-width:270px}
 .shop-steps-link{display:flex;width:max-content;gap:18px;align-items:center;margin:30px auto 0;padding-bottom:8px;border-bottom:1px solid var(--gold);font-size:11px}
 @media(max-width:650px){.how-to-shop{padding:68px 7%}.how-to-shop-heading{margin-bottom:32px}.shop-steps{grid-template-columns:1fr}.shop-steps article{padding:22px 4px}.shop-steps article+article{border-left:0;border-top:1px solid var(--line)}.shop-steps p{max-width:360px}}
+
+
+/* Refined newsletter invitation */
+.newsletter{padding:100px 20px 94px;background:#252522;color:#fff}
+.newsletter h2{font-size:clamp(36px,4.4vw,52px);margin:17px 0}
+.newsletter>p:not(.eyebrow):not(.form-message):not(.newsletter-note){max-width:440px;margin:0 auto;color:#d0cec7}
+.newsletter form{max-width:540px;margin:34px auto 0;border-bottom:1px solid #8c806b;gap:18px}
+.newsletter input{background:transparent;color:#fff;padding:17px 4px}
+.newsletter input::placeholder{color:#bcb9b0}
+.newsletter form button{color:#fff;white-space:nowrap;padding:12px 0}
+.newsletter form button span{color:#c6ad82;margin-left:8px}
+.newsletter-note{font-size:10px;color:#aaa;margin:18px auto 0;line-height:1.7}
+.newsletter .form-message{color:#c6ad82}
+@media(max-width:600px){.newsletter{padding:75px 7%}.newsletter form{gap:10px}.newsletter form button{font-size:10px}}
