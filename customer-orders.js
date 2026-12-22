@@ -84,6 +84,12 @@ async function loadOrders() {
   const profilePhone = document.getElementById("profilePhone");
   if (profileName) profileName.value = fullName;
   if (profilePhone) profilePhone.value = String(user.user_metadata?.phone || "");
+  const savedAddress = user.user_metadata?.shipping_address || {};
+  const addressFields = { profileAddress1: "address_line1", profileAddress2: "address_line2", profileCity: "city", profileState: "state", profilePostalCode: "postal_code", profileCountry: "country" };
+  Object.entries(addressFields).forEach(([id, key]) => {
+    const field = document.getElementById(id);
+    if (field) field.value = savedAddress[key] || (key === "country" ? "Nigeria" : "");
+  });
   const { data: orders, error } = await supabase.from("orders")
     .select("id,order_number,status,payment_status,total_ngn,created_at")
     .eq("user_id", user.id)
@@ -152,6 +158,14 @@ if (profileForm) {
     const status = document.getElementById("profileSaveMessage");
     const fullName = document.getElementById("profileFullName").value.trim();
     const phone = document.getElementById("profilePhone").value.trim();
+    const shippingAddress = {
+      address_line1: document.getElementById("profileAddress1").value.trim(),
+      address_line2: document.getElementById("profileAddress2").value.trim(),
+      city: document.getElementById("profileCity").value.trim(),
+      state: document.getElementById("profileState").value.trim(),
+      postal_code: document.getElementById("profilePostalCode").value.trim(),
+      country: document.getElementById("profileCountry").value.trim() || "Nigeria"
+    };
     if (!fullName) {
       status.textContent = "Please enter your full name.";
       return;
@@ -160,7 +174,7 @@ if (profileForm) {
     saveButton.textContent = "Saving…";
     status.textContent = "";
     const { data, error } = await supabase.auth.updateUser({
-      data: { full_name: fullName, phone }
+      data: { full_name: fullName, phone, shipping_address: shippingAddress }
     });
     saveButton.disabled = false;
     saveButton.textContent = "Save details";
