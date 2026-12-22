@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222-first-visit-1">
+  <link rel="stylesheet" href="styles.css?v=20261222-newsletter-1">
 </head>
 <body>
   <div class="announcement">A NEW EXPRESSION OF EVERYDAY LUXURY</div>
@@ -113,8 +113,15 @@
     </section>
 
     <section class="newsletter">
-      <p class="eyebrow">STAY IN THE KNOW</p><h2>A little note from us.</h2><p>Be first to hear about new collections and special releases.</p>
-      <form id="newsletterForm"><input type="email" placeholder="Your email address" aria-label="Your email address" required><button type="submit">Subscribe ↗</button></form>
+      <p class="eyebrow">STAY IN THE KNOW</p>
+      <h2>A little note from us.</h2>
+      <p>New edits, considered details and a little inspiration — delivered occasionally, never noisily.</p>
+      <form id="newsletterForm">
+        <label class="sr-only" for="newsletterEmail">Your email address</label>
+        <input id="newsletterEmail" type="email" placeholder="Your email address" autocomplete="email" required>
+        <button type="submit">Request updates <span>↗</span></button>
+      </form>
+      <p class="newsletter-note">Your email app will open with a request to join the Ghostline updates list.</p>
       <p class="form-message" id="newsletterMessage" aria-live="polite"></p>
     </section>
   </main>
