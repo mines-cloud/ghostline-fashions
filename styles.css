@@ -83,3 +83,7 @@
 .footer-column a:hover{color:#c6ad82}
 .footer-bottom{max-width:1180px;margin:0 auto;padding-top:18px;border-top:1px solid #ffffff26;display:flex;justify-content:space-between;gap:15px}
 @media(max-width:600px){.site-footer{padding:45px 7% 20px}.footer-main{grid-template-columns:1fr 1fr;gap:34px 20px;margin-bottom:35px}.footer-brand-block{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:8px}}
+
+/* Navigation usability and keyboard focus */
+.site-header{position:sticky;top:0;z-index:15}
+:where(a,button,input,select,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
