@@ -210,10 +210,11 @@ function renderCheckoutSummary(stateValue=""){
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
   const country=document.getElementById("checkoutForm").elements.country.value.trim().toLowerCase();
   const fee=country==="nigeria" ? getDeliveryFee(stateValue) : null;
-  const deliveryLine=fee===null
-    ? '<div class="checkout-total"><span>Delivery</span><strong>Enter Nigeria and a valid state or FCT</strong></div>'
-    : `<div class="checkout-total"><span>Delivery · ${String(stateValue).trim()}</span><strong>${money(fee)}</strong></div><div class="checkout-total"><span>Total to pay</span><strong>${money(subtotal+fee)}</strong></div>`;
-  summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div>${deliveryLine}<small class="checkout-delivery-note">Your delivery fee is based on the state in your address and is included in the amount charged by Paystack.</small>`;
+  const deliveryText=fee===null
+    ? "Enter a valid Nigerian state or FCT"
+    : money(fee);
+  const totalText=fee===null ? "Calculated after state" : money(subtotal+fee);
+  summary.innerHTML=`<div class="checkout-summary-heading"><h3>Order summary</h3><span>${cart.reduce((n,item)=>n+Number(item.quantity||0),0)} ${cart.reduce((n,item)=>n+Number(item.quantity||0),0)===1?"item":"items"}</span></div><div class="checkout-items">${cart.map(item=>`<div class="checkout-line"><div class="checkout-item-copy"><strong>${item.name}</strong><span>${[item.size,item.colour].filter(Boolean).join(" · ")||"Standard option"} · Qty ${item.quantity}</span></div><strong class="checkout-item-price">${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}</div><div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="checkout-total"><span>Delivery${fee===null?"":" · "+String(stateValue).trim()}</span><strong>${deliveryText}</strong></div><div class="checkout-total checkout-grand-total"><span>Total to pay</span><strong>${totalText}</strong></div><small class="checkout-delivery-note">Your delivery fee is based on your Nigerian state or FCT. It is added to your items subtotal and included in your Paystack payment.</small>`;
 }
 let checkoutReturnFocus = null;
 async function openCheckout(){
