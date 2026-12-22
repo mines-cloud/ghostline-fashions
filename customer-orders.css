@@ -74,3 +74,12 @@
 .orders-page .account-welcome{position:relative;z-index:1;display:flex;clear:both;margin-bottom:30px;isolation:isolate}
 .orders-page .account-shortcuts{position:relative;z-index:0;clear:both;margin-top:0}
 @media(max-width:600px){.orders-page .account-welcome{margin-bottom:26px}.orders-page .account-shortcuts{margin-top:0}}
+
+
+/* Hard reset account panels into normal document flow to prevent any overlap */
+.orders-page .orders-main{display:flow-root!important}
+.orders-page .orders-main > .account-welcome{display:flex!important;position:static!important;float:none!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:112px!important;margin:0 0 34px!important;clear:both!important}
+.orders-page .orders-main > .orders-intro,
+.orders-page .orders-main > .profile-details{position:static!important;float:none!important;transform:none!important;clear:both!important;width:100%!important}
+.orders-page .orders-main > .account-shortcuts{display:grid!important;position:static!important;float:none!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:auto!important;margin:0 0 34px!important;clear:both!important}
+.orders-page .account-shortcuts>a{position:relative!important;transform:none!important;height:auto!important}
