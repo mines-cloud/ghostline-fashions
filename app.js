@@ -139,7 +139,7 @@ function renderProducts(){
   const shown = products.filter(p => {
     const category = categories.find(c => c.id === p.category_id);
     const matchesCategory = activeCategory === "All" || p.category_id === activeCategory;
-    const searchable = [p.name, p.description, category?.name].filter(Boolean).join(" ").toLocaleLowerCase();
+    const searchable = [p.name, p.description, category?.name, ...(p.colours||[]), ...(p.sizes||[])].filter(Boolean).join(" ").toLocaleLowerCase();
     return matchesCategory && (!term || searchable.includes(term));
   });
   const count=document.getElementById("resultsCount");
