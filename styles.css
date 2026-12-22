@@ -213,3 +213,6 @@
 
 .product-variant-summary{margin:5px 0 0;color:var(--muted);font-size:10px;letter-spacing:.45px}
 @media(max-width:600px){.product-variant-summary{font-size:9px}}
+
+.product-image[data-details]{cursor:pointer;outline-offset:4px}
+.product-image[data-details]:focus-visible{outline:2px solid var(--ink, #222)}
