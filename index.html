@@ -43,10 +43,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261222-promise-1">
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="announcement">A NEW EXPRESSION OF EVERYDAY LUXURY</div>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="Ghostline Fashions home">GHOSTLINE<span>FASHIONS</span></a>
+    <a class="brand" href="#top" aria-label="Ghostline Fashions home">GHOSTLINE<span>FASHIONS</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-controls="mainNav" aria-expanded="false">☰</button>
     <nav id="mainNav">
       <a href="#new-arrivals">New arrivals</a><a href="#collections">Collections</a><a href="#story">Our story</a>
@@ -54,7 +55,7 @@
     <div class="header-actions"><button class="account-button" id="accountButton">My account</button><button class="cart-button" id="cartButton">Bag <span id="cartCount">0</span></button></div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">THE GHOSTLINE EDIT · 01</p>
@@ -259,7 +260,7 @@
         <a href="mailto:ghostlinefashions@gmail.com?subject=Order%20support">Order support</a>
       </div>
     </div>
-    <div class="footer-bottom"><a class="back-to-top" href="#" aria-label="Back to top">Back to top ↑</a><small>© <span id="year"></span> Ghostline Fashions. All rights reserved.</small><small>Made with intention.</small></div>
+    <div class="footer-bottom"><a class="back-to-top" href="#top" aria-label="Back to top">Back to top ↑</a><small>© <span id="year"></span> Ghostline Fashions. All rights reserved.</small><small>Made with intention.</small></div>
   </footer>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
   <script type="module" src="app.js?v=20261222-stock-guard-2"></script>
