@@ -165,6 +165,8 @@ function renderProducts(){
   else if(productSort==="name")shown.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const count=document.getElementById("resultsCount");
   if(count)count.textContent=savedOnly?`Showing ${shown.length} saved ${shown.length===1?"piece":"pieces"}`:shown.length===products.length?`Showing all ${shown.length} ${shown.length===1?"piece":"pieces"}`:`Showing ${shown.length} of ${products.length} ${products.length===1?"piece":"pieces"}`;
+  const clearButton=document.getElementById("clearAllProductFilters");
+  if(clearButton)clearButton.hidden=!(activeCategory!=="All"||Boolean(term)||savedOnly||productSort!=="featured");
   const savedButton=document.getElementById("savedOnlyButton");if(savedButton){savedButton.textContent=`${savedOnly?"♥":"♡"} Saved pieces (${savedProducts.size})`;savedButton.setAttribute("aria-pressed",String(savedOnly));}
   grid.innerHTML=shown.map(p=>`<article class="product-card"><div class="product-image" data-details="${p.id}" role="button" tabindex="0" aria-label="View ${p.name} details"><img data-product-image="${p.id}" src="${p.image_url||sampleImages[p.name]||""}" alt="${p.name}" loading="lazy"></div><div class="product-info"><div><h3>${p.name}</h3><button class="detail-link" type="button" data-details="${p.id}">View details</button><p data-price-for="${p.id}">${money(p.price_ngn)} <small style="display:block;color:#777">Approx. ${usdApprox(p.price_ngn)} USD</small></p><p class="product-variant-summary">${(p.sizes||[]).length?`${p.sizes.length} sizes`:""}${(p.sizes||[]).length&&(p.colours||[]).length?" · ":""}${(p.colours||[]).length?`${p.colours.length} colours`:""}</p></div><p class="product-stock">${Number(p.stock_quantity)<=0?"Currently out of stock":Number(p.stock_quantity)<=3?`Only ${Number(p.stock_quantity)} left`:"Available now"}</p></div><button type="button" class="save-product" data-save="${p.id}" aria-pressed="${savedProducts.has(String(p.id))}" aria-label="${savedProducts.has(String(p.id))?"Remove":"Save"} ${p.name}">${savedProducts.has(String(p.id))?"♥ Saved":"♡ Save"}</button><div class="product-options">${(p.sizes||[]).length?`<label>Size / option<select data-size-for="${p.id}"><option value="">Choose option</option>${p.sizes.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}${(p.colours||[]).length?`<label>Colour<select data-colour-for="${p.id}"><option value="">Choose colour</option>${p.colours.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></label>`:""}</div><button class="add-button product-add" data-add="${p.id}" ${Number(p.stock_quantity)<=0?"disabled":""}>${Number(p.stock_quantity)<=0?"Currently out of stock":"Add to bag +"}</button></article>`).join("")||`<div class="empty-results"><p>No pieces found for that search.</p><button type="button" class="button button-dark" id="clearProductFilters">Clear search and filters</button></div>`;
 }
@@ -291,7 +293,7 @@ grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.
 grid.addEventListener("click",e=>{
   const saveButton=e.target.closest("[data-save]");
   if(saveButton){const id=String(saveButton.dataset.save);if(savedProducts.has(id))savedProducts.delete(id);else savedProducts.add(id);localStorage.setItem("ghostline-saved-products",JSON.stringify([...savedProducts]));renderProducts();return;}
-  if(e.target.id==="clearProductFilters"){activeCategory="All";searchTerm="";document.getElementById("productSearch").value="";document.querySelectorAll(".filter").forEach(b=>{const active=b.dataset.category==="All";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});renderProducts();return;}
+  if(e.target.id==="clearProductFilters"||e.target.id==="clearAllProductFilters"){clearProductFilters();return;}
   const detailId=e.target.closest("[data-details]")?.dataset.details;
   if(detailId){openProductDetails(detailId);return;}
   const id=e.target.dataset.add;
@@ -331,6 +333,20 @@ document.getElementById("cartItems").addEventListener("click",e=>{
   }else return;
   saveCart();
 });
+function clearProductFilters(){
+  activeCategory="All";
+  searchTerm="";
+  savedOnly=false;
+  productSort="featured";
+  document.getElementById("productSearch").value="";
+  document.getElementById("productSort").value="featured";
+  document.querySelectorAll("#filters .filter").forEach(button=>{
+    const active=button.dataset.category==="All";
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  renderProducts();
+}
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.category)return;
   activeCategory = e.target.dataset.category;
