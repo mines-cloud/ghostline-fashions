@@ -197,9 +197,10 @@ function getDeliveryFee(state){
 function renderCheckoutSummary(stateValue=""){
   const summary=document.getElementById("checkoutSummary");
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
-  const fee=getDeliveryFee(stateValue);
+  const country=document.getElementById("checkoutForm").elements.country.value.trim().toLowerCase();
+  const fee=country==="nigeria" ? getDeliveryFee(stateValue) : null;
   const deliveryLine=fee===null
-    ? '<div class="checkout-total"><span>Delivery</span><strong>Enter a valid Nigerian state</strong></div>'
+    ? '<div class="checkout-total"><span>Delivery</span><strong>Enter Nigeria and a valid state or FCT</strong></div>'
     : `<div class="checkout-total"><span>Delivery · ${String(stateValue).trim()}</span><strong>${money(fee)}</strong></div><div class="checkout-total"><span>Total to pay</span><strong>${money(subtotal+fee)}</strong></div>`;
   summary.innerHTML=`<h3>Order summary</h3>${cart.map(item=>`<div class="checkout-line"><span>${item.name} · ${item.size||"—"} / ${item.colour||"—"} × ${item.quantity}</span><strong>${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}<div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div>${deliveryLine}<small class="checkout-delivery-note">Your delivery fee is based on the state in your address and is included in the amount charged by Paystack.</small>`;
 }
@@ -243,10 +244,7 @@ document.getElementById("closeCheckout").addEventListener("click",closeCheckout)
 document.getElementById("finishCheckout").addEventListener("click",closeCheckout);
 document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout();});
 document.getElementById("checkoutForm").elements.state.addEventListener("input",e=>renderCheckoutSummary(e.currentTarget.value));
-document.getElementById("checkoutForm").elements.country.addEventListener("input",e=>{
-  const state=document.getElementById("checkoutForm").elements.state.value;
-  renderCheckoutSummary(e.currentTarget.value.trim().toLowerCase()==="nigeria" ? state : "");
-});
+document.getElementById("checkoutForm").elements.country.addEventListener("input",()=>renderCheckoutSummary(document.getElementById("checkoutForm").elements.state.value));
 document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget, submit=document.getElementById("checkoutSubmit"), message=document.getElementById("checkoutMessage");
