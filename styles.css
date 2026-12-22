@@ -26,3 +26,48 @@
 .category-browser .filters{margin:10px 0 0;gap:10px 22px}
 .category-browser .filter{padding:9px 0}
 @media(max-width:600px){.category-browser{padding:15px 13px}.category-browser-heading{align-items:flex-start;flex-direction:column;gap:5px}.category-browser .filters{gap:6px 16px}}
+
+
+/* Ghostline homepage refinement — editorial spacing and responsive polish */
+.site-header{position:sticky;top:0;backdrop-filter:blur(14px);background:rgba(255,255,255,.96)}
+.site-header nav a{position:relative;transition:color .2s}
+.site-header nav a:hover,.account-button:hover,.cart-button:hover{color:var(--gold)}
+.hero{isolation:isolate}
+.hero-copy{max-width:720px}
+.hero h1{letter-spacing:-2.5px}
+.hero-description{font-size:14px;max-width:360px}
+.hero-image{position:relative}
+.hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,18,.16),transparent 42%),linear-gradient(0deg,rgba(20,20,18,.12),transparent 35%)}
+.value-strip{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);background:#fbfaf7;padding:23px 8%;gap:20px}
+.value-strip>div{display:flex;align-items:center;justify-content:center;gap:13px}
+.value-number{font-family:"Playfair Display",serif;color:var(--gold);font-size:17px}
+.value-strip p{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;margin:0;color:#4f4d47}
+.intro{padding-top:92px;padding-bottom:85px}
+.products-section{scroll-margin-top:90px}
+#story,#collections{scroll-margin-top:100px}
+.product-card{min-width:0}
+.product-image{position:relative;background:#e9e5de}
+.product-image img{display:block}
+.product-info h3{line-height:1.5}
+.product-info p{line-height:1.6}
+.add-button{transition:background .2s,color .2s,border-color .2s}
+.add-button:hover:not(:disabled){background:var(--ink);color:#fff;border-color:var(--ink)}
+.category-browser{box-shadow:0 8px 28px rgba(30,26,18,.035)}
+.collection-banner{background-position:center 42%}
+.newsletter{background:#fbfaf7}
+@media(max-width:850px){
+  .value-strip{padding:20px 4%;gap:12px}
+  .value-strip p{font-size:9px;letter-spacing:.8px}
+}
+@media(max-width:600px){
+  .site-header{z-index:15}
+  .hero h1{letter-spacing:-1.8px}
+  .hero-image{min-height:350px}
+  .value-strip{grid-template-columns:1fr;padding:13px 20px;gap:0}
+  .value-strip>div{justify-content:flex-start;padding:12px 8px;border-bottom:1px solid #e9e5de}
+  .value-strip>div:last-child{border-bottom:0}
+  .value-strip p{font-size:10px}
+  .intro{padding:65px 25px}
+  .product-image{height:245px}
+  .collection-banner{background-position:58% center}
+}
