@@ -340,3 +340,28 @@
   .related-products{margin-top:18px;padding-top:14px}
   .related-products h3{font-size:18px}
 }
+
+/* Extra-small mobile product detail dialog */
+@media(max-width:650px){
+  .product-detail-modal{padding:16px}
+  .product-detail-panel{
+    width:min(350px,calc(100% - 12px));
+    max-height:78dvh;
+    padding:38px 14px 14px;
+  }
+  .detail-layout{gap:10px}
+  .detail-image{height:155px;min-height:155px;padding:4px}
+  .detail-image img{max-height:155px}
+  .detail-copy h2{font-size:22px;margin:5px 0 7px}
+  .detail-price{font-size:17px}
+  .detail-description{font-size:10px;line-height:1.45;margin:8px 0 10px}
+  .detail-choice{margin:7px 0;gap:4px}
+  .detail-choice label{font-size:10px}
+  .detail-choice select{min-height:36px;padding:7px;font-size:11px}
+  .detail-stock{font-size:10px;margin:8px 0 6px}
+  .detail-add{min-height:40px;padding:10px}
+  .detail-thumbnails{margin-top:5px}
+  .detail-thumbnail{width:42px;height:44px}
+  .related-products{margin-top:12px;padding-top:10px}
+  .related-products h3{font-size:16px}
+}
