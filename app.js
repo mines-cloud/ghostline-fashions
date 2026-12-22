@@ -314,6 +314,7 @@ const menuToggle=document.getElementById("menuToggle"),mainNav=document.getEleme
 function setMenuOpen(open){mainNav.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open));}
 menuToggle.addEventListener("click",()=>setMenuOpen(!mainNav.classList.contains("open")));
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
+document.addEventListener("pointerdown",event=>{if(mainNav.classList.contains("open")&&!mainNav.contains(event.target)&&!menuToggle.contains(event.target))setMenuOpen(false);});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"){setMenuOpen(false);const detail=document.getElementById("productDetailModal");if(detail?.classList.contains("open"))closeProductDetails();else if(drawer.classList.contains("open"))closeCart();return;}
   if(event.key!=="Tab")return;
