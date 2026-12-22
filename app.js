@@ -97,6 +97,7 @@ let products = [];
 let categories = [];
 let activeCategory = "All";
 let searchTerm = "";
+let productDetailReturnFocus = null;
 
 let cart = JSON.parse(localStorage.getItem("ghostline-cart") || "[]");
 const money = value => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);
@@ -109,6 +110,7 @@ function renderFilters(){
 function optionPrice(product, option){const match=(product.variant_prices||[]).find(v=>v.label===option);return match?Number(match.price_ngn):Number(product.price_ngn)}
 function showPrice(target,price){target.innerHTML=`${money(price)} <small>Approx. ${usdApprox(price)} USD</small>`}
 function openProductDetails(productId){
+  productDetailReturnFocus=document.activeElement;
   const p=products.find(item=>String(item.id)===String(productId));if(!p)return;
   const category=categories.find(c=>c.id===p.category_id)?.name||"Ghostline collection";const image=p.image_url||sampleImages[p.name]||"";const content=document.getElementById("productDetailContent");
   const sizes=p.sizes||[],colours=p.colours||[],gallery=p.gallery_urls||[];
@@ -123,6 +125,8 @@ function closeProductDetails(){
   const modal=document.getElementById("productDetailModal");
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden","true");
+  if(productDetailReturnFocus?.isConnected)productDetailReturnFocus.focus();
+  productDetailReturnFocus=null;
 }
 function addProductToBag(product,size,colour){
   if((product.sizes||[]).length&&!size){window.alert("Please choose an option first.");return false;}
