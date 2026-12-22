@@ -56,3 +56,11 @@
 .profile-save-row button:disabled{opacity:.6;cursor:wait}
 .profile-save-row p{font-size:10px;color:#35633a;margin:0;line-height:1.5}
 @media(max-width:600px){.profile-details{grid-template-columns:1fr;gap:16px;padding:18px;margin-bottom:16px}.profile-details-heading h2{font-size:22px}}
+
+/* Saved delivery address fields in the customer profile */
+.profile-address-heading{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding-top:13px;border-top:1px solid var(--line)}
+.profile-address-heading strong{font-size:11px;color:var(--ink)}
+.profile-address-heading span{font-size:10px;line-height:1.5;color:var(--muted)}
+.profile-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-address-grid>div{display:grid;gap:8px}
+@media(max-width:420px){.profile-address-grid{grid-template-columns:1fr;gap:8px}}
