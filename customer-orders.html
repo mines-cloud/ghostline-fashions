@@ -30,6 +30,12 @@
       <div class="notifications-heading"><p class="eyebrow">THE LATEST FROM GHOSTLINE</p><h2>Order updates</h2></div>
       <div id="notificationsList" class="notifications-list"></div>
     </section>
+    <div class="order-filter-bar" id="orderFilters" role="group" aria-label="Filter orders">
+      <button type="button" class="order-filter active" data-order-filter="all" aria-pressed="true">All orders</button>
+      <button type="button" class="order-filter" data-order-filter="progress" aria-pressed="false">In progress</button>
+      <button type="button" class="order-filter" data-order-filter="delivered" aria-pressed="false">Delivered</button>
+      <button type="button" class="order-filter" data-order-filter="cancelled" aria-pressed="false">Cancelled</button>
+    </div>
     <section id="ordersList" class="orders-list" aria-label="Your orders"></section>
   </main>
   <footer><a class="brand brand-footer" href="index.html">GHOSTLINE<span>FASHIONS</span></a><p>Considered style. Lasting impression.</p><small>© <span id="year"></span> Ghostline Fashions. All rights reserved.</small></footer>
