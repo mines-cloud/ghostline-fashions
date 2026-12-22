@@ -407,3 +407,17 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 /* Collection loading and status message */
 .collection-status{grid-column:1/-1;margin:0;padding:34px 18px;text-align:center;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.8}
 #productGrid[aria-busy="true"]{min-height:90px}
+
+
+/* Mobile comfort: easier taps and form entry */
+@media(max-width:600px){
+  .cart-drawer{width:100%;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .cart-heading{padding-bottom:12px}
+  .cart-heading button,.detail-close,.auth-close{min-width:44px;min-height:44px}
+  .cart-footer .button,.checkout-submit,.auth-submit,.detail-add{min-height:48px}
+  .checkout-form input,.checkout-form select,.product-detail-panel select,
+  .auth-panel input{font-size:16px;min-height:46px}
+  .checkout-form label{gap:8px;line-height:1.4}
+  .checkout-note{font-size:12px}
+  .checkout-panel{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
