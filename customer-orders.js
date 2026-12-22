@@ -73,6 +73,13 @@ async function loadOrders() {
     list.innerHTML = '<div class="orders-empty"><h2>Your orders are waiting.</h2><p>Sign in to your Ghostline account to see your purchases and delivery updates.</p><a href="index.html?signin=1">Return to sign in ↗</a></div>';
     return;
   }
+  const fullName = String(user.user_metadata?.full_name || "").trim();
+  const displayName = fullName || (user.email ? user.email.split("@")[0] : "there");
+  const firstName = displayName.split(/\s+/)[0];
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "G";
+  document.getElementById("accountGreeting").textContent = "Welcome, " + firstName + ".";
+  document.getElementById("accountEmail").textContent = user.email || "Your Ghostline account";
+  document.getElementById("accountInitials").textContent = initials;
   const { data: orders, error } = await supabase.from("orders")
     .select("id,order_number,status,payment_status,total_ngn,created_at")
     .eq("user_id", user.id)
