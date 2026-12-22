@@ -5,6 +5,9 @@ const message = document.getElementById("ordersMessage");
 const list = document.getElementById("ordersList");
 const notificationsSection = document.getElementById("notificationsSection");
 const notificationsList = document.getElementById("notificationsList");
+let allOrders = [];
+let allOrderItems = [];
+let orderFilter = "all";
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
 const dateLabel = value => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 const statusLabel = value => String(value || "pending").replace(/_/g, " ");
@@ -27,13 +30,25 @@ function renderNotifications(notifications) {
 function stepIsCurrent(index, progress) { return index === progress; }
 
 function renderOrders(orders, items) {
+  const visibleOrders = orders.filter(order => {
+    const status = String(order.status || "pending").toLowerCase();
+    if (orderFilter === "delivered") return status === "delivered";
+    if (orderFilter === "cancelled") return status === "cancelled";
+    if (orderFilter === "progress") return status !== "delivered" && status !== "cancelled";
+    return true;
+  });
+  document.querySelectorAll("[data-order-filter]").forEach(button => {
+    const active = button.dataset.orderFilter === orderFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   if (!orders.length) {
     message.hidden = true;
     list.innerHTML = '<div class="orders-empty"><h2>Your story with Ghostline starts here.</h2><p>You have not placed an order yet. Explore the collection and find something you love.</p><a href="index.html#new-arrivals">Explore the collection ↗</a></div>';
     return;
   }
   const grouped = items.reduce((all, item) => { (all[item.order_id] ||= []).push(item); return all; }, {});
-  list.innerHTML = orders.map(order => {
+  list.innerHTML = visibleOrders.length ? visibleOrders.map(order => {
     const status = String(order.status || "pending").toLowerCase();
     const payment = String(order.payment_status || "unpaid").toLowerCase();
     const progress = progressIndex(status);
@@ -47,7 +62,7 @@ function renderOrders(orders, items) {
       : '<div class="order-progress" role="img" aria-label="Order progress: ' + escapeHtml(progressLabels.map((label,index)=>index<=progress?label+" complete":label).join(", ")) + '">' + [0,1,2,3].map(step => '<span class="' + (step <= progress ? "done" : "") + '"></span>').join("") + '</div><div class="order-progress-labels">' + progressLabels.map((label,index)=>'<span class="' + (stepIsCurrent(index,progress) ? "current" : "") + '">' + label + '</span>').join("") + '</div>';
     const paymentNote = payment === "paid" ? "Payment confirmed." : payment === "failed" ? "Payment was not completed. Please contact us for help." : "Payment is not yet confirmed.";
     return '<article class="customer-order"><div class="customer-order-top"><div><div class="customer-order-reference"><div class="customer-order-number">' + escapeHtml(order.order_number) + '</div><button type="button" class="copy-order-reference" data-copy-order="' + escapeHtml(order.order_number) + '">Copy reference</button></div><div class="customer-order-date">Placed ' + escapeHtml(dateLabel(order.created_at)) + '</div><div class="order-tags"><span class="order-tag ' + (payment === "paid" ? "paid" : "unpaid") + '">Payment: ' + escapeHtml(statusLabel(payment)) + '</span><span class="order-tag ' + (status === "pending" ? "pending" : "") + '">Order: ' + escapeHtml(statusLabel(status)) + '</span></div></div><div class="order-total">' + money(order.total_ngn) + '<small>Order total</small></div></div><div class="customer-order-items">' + (lines || '<span>No item details available.</span>') + '</div><div class="customer-order-bottom"><span>Delivery progress</span><strong>' + escapeHtml(statusLabel(status)) + '</strong></div><p class="order-payment-note">' + escapeHtml(paymentNote) + '</p>' + progressHtml + '</article>';
-  }).join("");
+  }).join("") : '<div class="orders-filter-empty"><p>No orders in this section yet.</p><button type="button" data-order-filter="all">View all orders</button></div>';
   message.hidden = true;
 }
 
@@ -87,8 +102,17 @@ async function loadOrders() {
     }
     items = result.data || [];
   }
-  renderOrders(orders || [], items);
+  allOrders = orders || [];
+  allOrderItems = items;
+  renderOrders(allOrders, allOrderItems);
 }
+
+document.getElementById("orderFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-order-filter]");
+  if (!button) return;
+  orderFilter = button.dataset.orderFilter;
+  renderOrders(allOrders, allOrderItems);
+});
 
 list.addEventListener("click", async event => {\n  const button = event.target.closest("[data-copy-order]");\n  if (!button) return;\n  const reference = button.dataset.copyOrder;\n  try {\n    await navigator.clipboard.writeText(reference);\n    button.textContent = "Copied ✓";\n    button.disabled = true;\n    setTimeout(() => { button.textContent = "Copy reference"; button.disabled = false; }, 1800);\n  } catch {\n    button.textContent = "Copy unavailable";\n  }\n});\n\ndocument.getElementById("signOutButton").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
