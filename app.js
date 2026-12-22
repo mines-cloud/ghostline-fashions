@@ -194,6 +194,12 @@ function getDeliveryFee(state){
   const match=Object.entries(deliveryFeesByState).find(([name])=>name.toLowerCase().replace(/[^a-z]/g,"")===key || (name==="FCT"&&["abuja","fctabuja","federalcapitalterritory"].includes(key)));
   return match ? match[1] : null;
 }
+function normalizeDeliveryState(state){
+  const raw=String(state||"").trim();
+  const key=raw.toLowerCase().replace(/[^a-z]/g,"");
+  if(["abuja","fct","fctabuja","federalcapitalterritory"].includes(key)) return "FCT";
+  return raw.replace(/\\s+state$/i,"").trim();
+}
 function renderCheckoutSummary(stateValue=""){
   const summary=document.getElementById("checkoutSummary");
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
@@ -251,7 +257,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   if(!cart.length){message.textContent="Your bag is empty. Add an available item before checking out.";return;}
   submit.disabled=true;submit.textContent="Submitting order…";message.textContent="Checking product availability and saving your order…";
   const data=new FormData(form);
-  const shipping={full_name:String(data.get("full_name")||"").trim(),phone:String(data.get("phone")||"").trim(),address_line1:String(data.get("address_line1")||"").trim(),address_line2:String(data.get("address_line2")||"").trim(),city:String(data.get("city")||"").trim(),state:String(data.get("state")||"").trim(),postal_code:String(data.get("postal_code")||"").trim(),country:String(data.get("country")||"Nigeria").trim()};
+  const shipping={full_name:String(data.get("full_name")||"").trim(),phone:String(data.get("phone")||"").trim(),address_line1:String(data.get("address_line1")||"").trim(),address_line2:String(data.get("address_line2")||"").trim(),city:String(data.get("city")||"").trim(),state:normalizeDeliveryState(data.get("state")),postal_code:String(data.get("postal_code")||"").trim(),country:String(data.get("country")||"Nigeria").trim()};
   const items=cart.map(item=>({product_id:String(item.id),size:item.size||null,colour:item.colour||null,quantity:Number(item.quantity)}));
   const {data:order,error}=await supabase.rpc("create_customer_order",{p_payload:{shipping,items}});
   submit.disabled=false;submit.textContent="Place order request";
