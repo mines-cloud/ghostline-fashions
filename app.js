@@ -258,6 +258,27 @@ document.getElementById("finishCheckout").addEventListener("click",closeCheckout
 document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout();});
 document.getElementById("checkoutForm").elements.state.addEventListener("input",e=>renderCheckoutSummary(e.currentTarget.value));
 document.getElementById("checkoutForm").elements.country.addEventListener("input",()=>renderCheckoutSummary(document.getElementById("checkoutForm").elements.state.value));
+async function startCheckoutPayment(orderId,provider){
+  window.ghostlinePendingOrderId=orderId;
+  const status=document.getElementById("checkoutPaymentStatus");
+  const actions=document.getElementById("checkoutPaymentActions");
+  const buttons=[...actions.querySelectorAll("button")];
+  buttons.forEach(button=>button.disabled=true);
+  status.textContent="Connecting securely to "+(provider==="paystack"?"Paystack":"Flutterwave")+"…";
+  actions.hidden=true;
+  const functionName=provider==="paystack"?"paystack-initialize":"flutterwave-initialize";
+  const {data:payment,error}=await supabase.functions.invoke(functionName,{body:{order_id:orderId}});
+  const paymentUrl=provider==="paystack"?payment?.authorization_url:payment?.link;
+  if(error||!paymentUrl){
+    status.textContent="Your order is saved, but "+(provider==="paystack"?"Paystack":"Flutterwave")+" could not start payment. Your order remains unpaid. If no payment page opened, you can try the other provider below. Please do not pay twice.";
+    actions.hidden=false;
+    buttons.forEach(button=>button.disabled=false);
+    return;
+  }
+  status.textContent="Opening secure payment…";
+  cart=[];saveCart();
+  window.location.assign(paymentUrl);
+}
 document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget, submit=document.getElementById("checkoutSubmit"), message=document.getElementById("checkoutMessage");
@@ -272,16 +293,11 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   document.getElementById("checkoutFormWrap").hidden=true;
   document.getElementById("checkoutSuccessText").textContent="Your order reference is "+order.order_number+". Total: "+money(Number(order.total_ngn))+".";
   document.getElementById("checkoutSuccess").hidden=false;
-  document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order is awaiting secure payment confirmation.");
   message.textContent="";
-  const {data:payment,error:paymentError}=await supabase.functions.invoke("flutterwave-initialize",{body:{order_id:order.order_id}});
-  if(paymentError||!payment?.link){
-    document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order has been saved but payment could not start just now. It remains unpaid. Please contact Ghostline Fashions before placing another order.");
-    return;
-  }
-  cart=[];saveCart();
-  window.location.assign(payment.link);
+  await startCheckoutPayment(order.order_id,form.elements.payment_provider.value||"flutterwave");
 });
+document.getElementById("retryFlutterwavePayment").addEventListener("click",()=>startCheckoutPayment(window.ghostlinePendingOrderId,"flutterwave"));
+document.getElementById("retryPaystackPayment").addEventListener("click",()=>startCheckoutPayment(window.ghostlinePendingOrderId,"paystack"));
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
   const count=cart.reduce((n,i)=>n+Number(i.quantity||0),0);
