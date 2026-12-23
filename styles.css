@@ -583,3 +583,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .cart-empty-shop{margin-top:12px;border:0;border-bottom:1px solid var(--gold);background:transparent;padding:0 0 8px;color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.35px;cursor:pointer}
 .cart-empty-shop span{color:var(--gold);margin-left:8px;font-size:15px}
 .cart-empty-shop:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+
+
+/* Checkout payment choice and safe provider retry */
+.payment-method-choice{border:1px solid var(--line);padding:14px 16px;margin:2px 0 4px;display:flex;flex-direction:column;gap:12px}.payment-method-choice legend{font-size:11px;color:var(--ink);font-weight:600;padding:0 5px}.payment-method-choice label{display:flex;flex-direction:row;align-items:center;gap:10px;color:var(--ink);cursor:pointer}.payment-method-choice input{width:16px;height:16px;min-height:16px;accent-color:var(--ink)}.payment-method-choice label span{display:flex;flex-direction:column;gap:3px}.payment-method-choice label strong{font-size:12px;color:var(--ink)}.payment-method-choice label small{font-size:10px;color:var(--muted)}.checkout-payment-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.checkout-payment-actions p{flex-basis:100%;font-size:11px;color:var(--muted);line-height:1.6}.checkout-payment-actions .button{min-height:44px;justify-content:center}.checkout-payment-actions button:disabled{opacity:.6;cursor:wait}
