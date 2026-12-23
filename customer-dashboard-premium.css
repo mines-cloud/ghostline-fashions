@@ -1,0 +1,87 @@
+/* Ghostline Fashions — classic customer dashboard finish */
+:root{--customer-ink:#211f1a;--customer-muted:#777166;--customer-gold:#ad8b55;--customer-line:#e8e1d5;--customer-paper:#fbfaf7}
+.orders-page{background:#fbfaf7;color:var(--customer-ink)}
+.orders-page .announcement{letter-spacing:.2em;font-size:9px}
+.orders-page .site-header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--customer-line);box-shadow:0 5px 24px rgba(30,26,19,.035)}
+.orders-page .brand{letter-spacing:.15em}
+.orders-page .orders-main{max-width:1160px;padding:58px 5% 100px}
+.orders-page .account-welcome{border-radius:5px!important;background:linear-gradient(115deg,#f7f4ed 0%,#fff 72%)!important;border-color:#e6dece!important;box-shadow:0 16px 42px rgba(39,33,22,.06)!important;padding:30px 34px!important}
+.orders-page .account-welcome-mark{background:linear-gradient(145deg,#29261f,#11100e)!important;border-color:#c2a574!important}
+.orders-page .account-welcome-copy .eyebrow,.orders-page .eyebrow{letter-spacing:.18em}
+.orders-page .account-welcome-copy h2{font-size:clamp(25px,3vw,33px)!important}
+.orders-page .account-shop-link{padding:10px 0;border-bottom:1px solid var(--customer-gold)}
+.orders-page .account-shortcuts{gap:14px!important;margin-bottom:48px!important}
+.orders-page .account-shortcuts>a{position:relative!important;min-height:132px!important;padding:21px 22px!important;border:1px solid var(--customer-line)!important;border-radius:4px!important;background:#fff!important;box-shadow:0 7px 22px rgba(30,26,19,.025);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.orders-page .account-shortcuts>a:hover{transform:translateY(-3px)!important;border-color:#c5a775!important;box-shadow:0 13px 28px rgba(30,26,19,.07);background:#fff!important}
+.orders-page .account-shortcuts>a>span{font-size:10px!important;letter-spacing:.16em;color:var(--customer-gold)!important}
+.orders-page .account-shortcuts>a strong{font:600 13px "DM Sans",sans-serif!important;letter-spacing:.01em}
+.orders-page .account-shortcuts>a small{font-size:11px!important}
+.orders-page .orders-intro{padding:30px 0 24px;margin-bottom:26px!important;border-top:1px solid var(--customer-line);border-bottom:1px solid var(--customer-line)}
+.orders-page .orders-intro h1{font-size:clamp(40px,5vw,58px)!important;letter-spacing:-.035em}
+.orders-page .orders-intro>p:last-child{font-size:13px}
+.orders-page .orders-refresh{border-radius:3px;border-color:#d9cfbd;background:#fff;padding:12px 17px;font-size:11px;letter-spacing:.03em}
+.orders-page .profile-details{border:1px solid var(--customer-line)!important;border-radius:5px!important;background:#fff!important;box-shadow:0 10px 30px rgba(30,26,19,.035);padding:28px!important;margin-bottom:28px!important}
+.orders-page .profile-details-heading h2,.orders-page .notifications-heading h2{font-size:29px!important}
+.orders-page .profile-details-form{gap:9px}
+.orders-page .profile-details-form input{border-radius:3px!important;background:#fdfcf9!important;padding:13px 14px!important}
+.orders-page .profile-details-form input:focus{background:#fff!important;box-shadow:0 0 0 3px rgba(173,139,85,.11)}
+.orders-page .profile-save-row button{border-radius:3px;background:#211f1a;border-color:#211f1a;padding:13px 20px;letter-spacing:.04em}
+.orders-page .notifications-section{padding:24px;background:#f5f1e9;border:1px solid var(--customer-line);border-radius:4px;margin-bottom:30px}
+.orders-page .order-notification{border-radius:3px;background:#fff}
+.orders-page .order-filter-bar{gap:9px;margin:0 0 22px}
+.orders-page .order-filter{border-radius:3px;padding:11px 17px;font-size:11px;letter-spacing:.02em}
+.orders-page .order-filter.active{background:#211f1a;border-color:#211f1a}
+.orders-page .order-status-guide{border:1px solid var(--customer-line);border-radius:4px;background:#f5f2eb;padding:24px 25px;margin-bottom:24px}
+.orders-page .order-status-guide-grid{gap:20px}
+.orders-page .order-status-guide-grid>div{padding-left:13px;border-left:2px solid #c2a574}
+.orders-page .order-status-guide-grid strong{font-size:12px}
+.orders-page .order-status-guide-grid p{font-size:11px}
+.orders-page .orders-list{gap:18px}
+.orders-page .customer-order{padding:27px 29px;border:1px solid var(--customer-line);border-radius:5px;background:#fff;box-shadow:0 9px 28px rgba(30,26,19,.035);transition:box-shadow .2s ease,border-color .2s ease}
+.orders-page .customer-order:hover{border-color:#d7c8ae;box-shadow:0 14px 34px rgba(30,26,19,.06)}
+.orders-page .customer-order-top{padding-bottom:20px;border-color:var(--customer-line)}
+.orders-page .customer-order-number{font-size:13px;letter-spacing:.07em}
+.orders-page .customer-order-date{font-size:11px}
+.orders-page .order-total{font-size:18px;color:#29251e}
+.orders-page .order-total small{letter-spacing:.08em;text-transform:uppercase}
+.orders-page .order-tag{border-radius:2px;padding:7px 10px;font-size:10px;letter-spacing:.04em}
+.orders-page .customer-order-items{padding:18px 0 8px}
+.orders-page .customer-order-item{padding:11px 0;font-size:12px;border-bottom:1px solid #f1eee8}
+.orders-page .customer-order-item:last-child{border-bottom:0}
+.orders-page .customer-order-costs{border-radius:4px;background:#faf8f4;border-color:#eee8dc;padding:15px 16px}
+.orders-page .customer-order-bottom{padding-top:17px;margin-top:12px;border-color:var(--customer-line)}
+.orders-page .order-progress{gap:6px;margin-top:16px}
+.orders-page .order-progress span{height:5px;border-radius:10px;background:#e9e5dd}
+.orders-page .order-progress span.done{background:linear-gradient(90deg,#a88956,#c6aa7b)}
+.orders-page .order-progress-labels{margin-top:10px}
+.orders-page .order-progress-labels span{font-size:10px}
+.orders-page .copy-order-reference{border-radius:2px;padding:6px 10px}
+.orders-page .customer-pay-button{border-radius:3px;background:#211f1a;padding:13px 20px}
+.orders-page .order-support-action{border-color:var(--customer-line);padding-top:16px}
+.orders-page .order-support-action a{text-underline-offset:4px}
+.orders-page .orders-empty,.orders-page .orders-filter-empty{border:1px solid var(--customer-line);border-radius:4px;background:#f5f1e9;padding:48px 24px}
+.orders-page footer{border-top:1px solid var(--customer-line);background:#211f1a;color:#eee9df;padding:42px 6%}
+.orders-page footer .brand{color:#fff}
+.orders-page footer p,.orders-page footer small{color:#c5bfb2}
+@media(max-width:760px){
+ .orders-page .orders-main{padding:38px 5% 70px}
+ .orders-page .account-welcome{padding:21px!important}
+ .orders-page .account-shortcuts{gap:9px!important;margin-bottom:36px!important}
+ .orders-page .account-shortcuts>a{min-height:112px!important;padding:16px!important}
+ .orders-page .profile-details{padding:21px!important}
+ .orders-page .order-status-guide{padding:19px}
+ .orders-page .customer-order{padding:20px 18px}
+}
+@media(max-width:600px){
+ .orders-page .orders-intro{padding:23px 0 20px}
+ .orders-page .orders-intro h1{font-size:42px!important}
+ .orders-page .account-shortcuts>a{min-height:0!important}
+ .orders-page .order-filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .orders-page .order-filter{padding:12px 8px}
+ .orders-page .customer-order-top{align-items:flex-start}
+ .orders-page .order-total{font-size:15px}
+ .orders-page .customer-order-reference{align-items:flex-start}
+ .orders-page .order-progress-labels span{font-size:8px}
+ .orders-page .customer-order-item{font-size:11px}
+ .orders-page .notifications-section{padding:17px}
+}
