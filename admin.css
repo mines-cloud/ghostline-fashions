@@ -19,3 +19,98 @@
 .delivery-adjust input{display:block;width:100%;box-sizing:border-box;margin:5px 0 8px;padding:8px;border:1px solid var(--line);background:#fff}
 .delivery-adjust .table-action{margin:0 8px 5px 0}
 .delivery-adjust small{display:block;line-height:1.5}
+
+
+/* Ghostline classic admin workspace */
+:root{--ink:#211f1a;--muted:#777268;--cream:#f5f2eb;--gold:#b69a68;--line:#e5dfd3;--paper:#fff;--canvas:#f8f7f3}
+body{background:var(--canvas);color:var(--ink)}
+.admin-top{height:82px;padding:0 clamp(20px,4.5vw,68px);background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 18px rgba(35,31,24,.025)}
+.admin-top .brand{font-family:"DM Sans",sans-serif;font-size:17px;letter-spacing:3px}
+.admin-top-right{display:flex;align-items:center;gap:18px}
+.admin-top-label{font-size:9px;letter-spacing:1.7px;color:#9a8b70}
+#adminEmail{font-size:11px;color:#625d53;padding:9px 12px;background:#f8f6f1;border:1px solid #eee9df;border-radius:3px;max-width:240px;overflow-wrap:anywhere}
+.admin-top .quiet{border-color:#d9d1c3;border-radius:3px;color:#353127;font-size:11px;padding:10px 15px}
+.admin-layout{grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 82px)}
+.sidebar{position:sticky;top:0;align-self:start;min-height:calc(100vh - 82px);padding:34px 18px 24px;background:#211f1a;border:0;color:#f7f3eb;display:flex;flex-direction:column}
+.sidebar-heading{padding:0 13px 22px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+.sidebar .eyebrow{color:#c6aa78;margin:0 0 8px;font-size:9px}
+.sidebar-heading>span{font:500 21px "Playfair Display",serif;color:#f8f5ed}
+.nav{display:flex;align-items:center;gap:13px;margin:4px 0;padding:13px 12px;color:#d4d0c7;border:1px solid transparent;border-radius:3px;text-align:left;transition:background .18s,border-color .18s}
+.nav-number{font-size:9px;letter-spacing:1px;color:#b69a68;min-width:20px}
+.nav>span:last-child{display:grid;gap:4px}
+.nav strong{font-size:12px;font-weight:600;color:inherit}
+.nav small{font-size:9px;color:#a9a398}
+.nav:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav.active{background:rgba(255,255,255,.1);border-color:rgba(198,170,120,.35);color:#fff}
+.nav.active .nav-number{color:#e0c38e}
+.back{margin:26px 12px 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);color:#d2c9b8;font-size:11px}
+.sidebar-foot{margin-top:auto;padding:20px 12px 0;border-top:1px solid rgba(255,255,255,.12);font-size:9px;letter-spacing:.5px;color:#b8b1a4;display:flex;align-items:center;gap:8px}
+.sidebar-dot,.secure-dot{width:7px;height:7px;border-radius:50%;background:#91a88b;display:inline-block}
+.content{padding:42px clamp(22px,4vw,62px);max-width:1500px}
+.page-head{align-items:flex-start;margin-bottom:24px}
+.page-head .eyebrow{margin:0 0 8px;font-size:9px}
+.page-head h1{font-size:clamp(34px,4vw,46px);margin:0 0 7px;letter-spacing:-.5px}
+.page-subtitle{font-size:12px;color:var(--muted);margin:0}
+.secure{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce5d8;background:#f0f4ed;color:#52664d;border-radius:3px;font-size:10px;white-space:nowrap}
+#notice{padding:0 2px;line-height:1.6}
+.stats{gap:13px;margin:0 0 22px}
+.stats article,.panel{border:1px solid var(--line);border-radius:3px;box-shadow:0 5px 20px rgba(35,31,24,.025)}
+.stats article{padding:20px 21px;min-width:0}
+.stats span{font-size:9px;letter-spacing:1.2px;color:#8c806d;font-weight:600}
+.stats strong{font-family:"Playfair Display",serif;font-size:31px;margin-top:13px;line-height:1.1;overflow-wrap:anywhere}
+.stats article small{display:block;margin-top:8px;font-size:10px;color:#8a857b}
+.panel{padding:25px;margin-bottom:20px}
+.panel h2,.quick-access h2{font-size:24px}
+.panel-head{margin-bottom:18px}
+.primary{border-radius:3px;padding:12px 17px;font-weight:600;transition:background .18s}
+.primary:hover{background:#4a453b}
+.quick-access{padding:23px 24px;margin:0 0 23px;border:1px solid var(--line);background:linear-gradient(135deg,#fff 0%,#f6f3ec 100%);border-radius:3px}
+.quick-access .eyebrow{font-size:9px;margin:0 0 7px}
+.quick-access h2{font-family:"Playfair Display",serif;font-weight:500;margin:0 0 17px}
+.quick-access-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-access-grid button{display:grid;gap:7px;text-align:left;padding:15px 16px;background:#fff;border:1px solid var(--line);border-radius:3px;cursor:pointer;transition:border-color .18s,transform .18s}
+.quick-access-grid button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.quick-access-grid button span{font-size:9px;letter-spacing:1px;color:var(--gold)}
+.quick-access-grid button strong{font-size:12px;color:var(--ink)}
+.quick-access-grid button small{font-size:10px;color:var(--muted);line-height:1.5}
+table{font-size:11px}
+th{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:#8b816f;background:#faf9f6}
+th,td{padding:14px 12px;border-bottom:1px solid #eeeae2}
+tr:last-child td{border-bottom:0}
+.product-form{border:1px solid var(--line);border-radius:3px;background:#faf8f3}
+.product-form input,.product-form textarea,.product-form select{border-radius:2px}
+.status-select{border-radius:2px}
+.delivery-adjust{border-radius:3px}
+#notice:not(:empty){margin:4px 0 14px}
+@media(max-width:800px){
+ .admin-top{height:auto;min-height:74px;padding:13px 4%;gap:12px}
+ .admin-top-label{display:none}
+ .admin-layout{grid-template-columns:1fr}
+ .sidebar{position:sticky;top:0;z-index:10;min-height:0;flex-direction:row;align-items:center;gap:5px;padding:9px 12px;overflow-x:auto;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+ .sidebar-heading,.sidebar-foot,.back{display:none}
+ .nav{flex:0 0 auto;width:auto;margin:0;padding:10px 12px;gap:8px}
+ .nav>span:last-child{display:block}
+ .nav strong{font-size:10px}
+ .nav small{display:none}
+ .nav-number{font-size:8px;min-width:auto}
+ .content{padding:27px 4%}
+}
+@media(max-width:560px){
+ .admin-top-right{gap:7px}
+ #adminEmail{max-width:105px;padding:7px;font-size:9px}
+ .admin-top .quiet{padding:8px 9px;font-size:10px}
+ .admin-top .brand{font-size:14px;letter-spacing:2px}
+ .admin-top .brand span{font-size:7px}
+ .page-head{gap:12px;flex-wrap:wrap}
+ .page-head h1{font-size:34px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats article{padding:15px}
+ .stats strong{font-size:25px}
+ .quick-access{padding:17px}
+ .quick-access-grid{grid-template-columns:1fr;gap:8px}
+ .quick-access-grid button{grid-template-columns:24px 1fr;column-gap:9px;padding:12px}
+ .quick-access-grid button span{grid-row:1 / span 2;align-self:center}
+ .quick-access-grid button strong,.quick-access-grid button small{grid-column:2}
+ .panel{padding:16px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+}
