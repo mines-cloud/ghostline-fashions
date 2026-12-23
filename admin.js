@@ -60,6 +60,6 @@ $("ordersTable").addEventListener("change",async e=>{
  const {error}=await supabase.from("orders").update({status:next}).eq("id",id);
  if(error)note(error.message,true);else note("Order status updated.")
 });
-const loaders={overview:loadOverview,products:loadProducts,customers:loadCustomers,orders:loadOrders};document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==b.dataset.view+"View");$("pageTitle").textContent=b.textContent;note("");await loaders[b.dataset.view]()}));
+const loaders={overview:loadOverview,products:loadProducts,customers:loadCustomers,orders:loadOrders};document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==b.dataset.view+"View");const titles={overview:"Overview",products:"Products",customers:"Customers",orders:"Orders"};$("pageTitle").textContent=titles[b.dataset.view]||"Overview";document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===b.dataset.view));note("");await loaders[b.dataset.view]()}));
 $("signOut").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)note(error.message,true);else location.replace("index.html")});
 if(await guard())await loadOverview();
