@@ -215,7 +215,7 @@ function renderCheckoutSummary(stateValue=""){
     ? "Enter a valid Nigerian state or FCT"
     : money(fee);
   const totalText=fee===null ? "Calculated after state" : money(subtotal+fee);
-  summary.innerHTML=`<div class="checkout-summary-heading"><h3>Order summary</h3><span>${cart.reduce((n,item)=>n+Number(item.quantity||0),0)} ${cart.reduce((n,item)=>n+Number(item.quantity||0),0)===1?"item":"items"}</span></div><div class="checkout-items">${cart.map(item=>`<div class="checkout-line"><div class="checkout-item-copy"><strong>${item.name}</strong><span>${[item.size,item.colour].filter(Boolean).join(" · ")||"Standard option"} · Qty ${item.quantity}</span></div><strong class="checkout-item-price">${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}</div><div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="checkout-total"><span>Delivery${fee===null?"":" · "+String(stateValue).trim()}</span><strong>${deliveryText}</strong></div><div class="checkout-total checkout-grand-total"><span>Total to pay</span><strong>${totalText}</strong></div><small class="checkout-delivery-note">Your delivery fee is based on your Nigerian state or FCT. It is added to your items subtotal and included in your Paystack payment.</small>`;
+  summary.innerHTML=`<div class="checkout-summary-heading"><h3>Order summary</h3><span>${cart.reduce((n,item)=>n+Number(item.quantity||0),0)} ${cart.reduce((n,item)=>n+Number(item.quantity||0),0)===1?"item":"items"}</span></div><div class="checkout-items">${cart.map(item=>`<div class="checkout-line"><div class="checkout-item-copy"><strong>${item.name}</strong><span>${[item.size,item.colour].filter(Boolean).join(" · ")||"Standard option"} · Qty ${item.quantity}</span></div><strong class="checkout-item-price">${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}</div><div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="checkout-total"><span>Delivery${fee===null?"":" · "+String(stateValue).trim()}</span><strong>${deliveryText}</strong></div><div class="checkout-total checkout-grand-total"><span>Total to pay</span><strong>${totalText}</strong></div><small class="checkout-delivery-note">Your delivery fee is based on your Nigerian state or FCT. It is added to your items subtotal and included in your Flutterwave payment.</small>`;
 }
 let checkoutReturnFocus = null;
 async function openCheckout(){
@@ -267,20 +267,20 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   const shipping={full_name:String(data.get("full_name")||"").trim(),phone:String(data.get("phone")||"").trim(),address_line1:String(data.get("address_line1")||"").trim(),address_line2:String(data.get("address_line2")||"").trim(),city:String(data.get("city")||"").trim(),state:normalizeDeliveryState(data.get("state")),postal_code:String(data.get("postal_code")||"").trim(),country:String(data.get("country")||"Nigeria").trim()};
   const items=cart.map(item=>({product_id:String(item.id),size:item.size||null,colour:item.colour||null,quantity:Number(item.quantity)}));
   const {data:order,error}=await supabase.rpc("create_customer_order",{p_payload:{shipping,items}});
-  submit.disabled=false;submit.textContent="Place order request";
+  submit.disabled=false;submit.textContent="Continue to payment";
   if(error){message.textContent=error.message||"We could not submit your order. Please review your bag and try again.";return;}
   document.getElementById("checkoutFormWrap").hidden=true;
   document.getElementById("checkoutSuccessText").textContent="Your order reference is "+order.order_number+". Total: "+money(Number(order.total_ngn))+".";
   document.getElementById("checkoutSuccess").hidden=false;
   document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order is awaiting secure payment confirmation.");
   message.textContent="";
-  const {data:payment,error:paymentError}=await supabase.functions.invoke("paystack-initialize",{body:{order_id:order.order_id}});
-  if(paymentError||!payment?.authorization_url){
+  const {data:payment,error:paymentError}=await supabase.functions.invoke("flutterwave-initialize",{body:{order_id:order.order_id}});
+  if(paymentError||!payment?.link){
     document.getElementById("checkoutSuccess").querySelector("p:not(.eyebrow):not(#checkoutSuccessText)")?.replaceChildren("Your order has been saved but payment could not start just now. It remains unpaid. Please contact Ghostline Fashions before placing another order.");
     return;
   }
   cart=[];saveCart();
-  window.location.assign(payment.authorization_url);
+  window.location.assign(payment.link);
 });
 function saveCart(){localStorage.setItem("ghostline-cart",JSON.stringify(cart));renderCart()}
 function renderCart(){
