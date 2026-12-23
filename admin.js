@@ -26,11 +26,40 @@ async function loadOrders(){
   const itemHtml=orderItems.length?'<ul>'+orderItems.map(i=>'<li>'+escapeHtml(i.product_name)+' — '+escapeHtml(i.selected_size||'—')+' / '+escapeHtml(i.selected_colour||'—')+' × '+Number(i.quantity)+' · '+money(i.unit_price_ngn)+' each</li>').join('')+'</ul>':'<p class="muted">No item details found.</p>';
   const address=[s.address_line1,s.address_line2,s.city,s.state,s.postal_code,s.country].filter(Boolean).map(escapeHtml).join(', ');
   const details='<details class="order-details"><summary>View customer & item details</summary><div class="order-detail-body"><p><strong>Customer:</strong> '+escapeHtml(s.full_name||'—')+'</p><p><strong>Phone:</strong> '+escapeHtml(s.phone||'—')+'</p><p><strong>Email:</strong> '+escapeHtml(s.email||'—')+'</p><p><strong>Delivery address:</strong> '+(address||'—')+'</p><p><strong>Items:</strong></p>'+itemHtml+'<p><strong>Subtotal:</strong> '+money(o.subtotal_ngn)+'<br><strong>Delivery:</strong> '+money(o.shipping_ngn)+'<br><strong>Total:</strong> '+money(o.total_ngn)+'</p></div></details>';
-  return '<tr><td>'+escapeHtml(o.order_number||o.id)+details+'</td><td>'+new Date(o.created_at).toLocaleString()+'</td><td>'+money(o.total_ngn)+'</td><td>'+escapeHtml(o.payment_status)+'</td><td><select class="status-select" data-order="'+o.id+'">'+["pending","processing","shipped","delivered","cancelled"].map(st=>'<option value="'+st+'" '+(o.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select></td></tr>';
+  const canAdjust=["unpaid","failed"].includes(o.payment_status);
+  const baseFee=Number(s.standard_delivery_fee_ngn??s.delivery_fee_ngn??o.shipping_ngn??0);
+  const controls=canAdjust
+   ? '<div class="delivery-adjust"><label>Delivery fee for this order (₦)<input type="number" min="0" step="1" data-delivery-amount="'+o.id+'" value="'+Number(o.shipping_ngn||0)+'"></label><div><button type="button" class="table-action" data-delivery-action="free" data-order="'+o.id+'">Free delivery</button><button type="button" class="table-action" data-delivery-action="apply" data-order="'+o.id+'">Apply amount</button><button type="button" class="table-action" data-delivery-action="restore" data-order="'+o.id+'" data-standard="'+baseFee+'">Restore normal fee</button></div><small class="muted">Changes this order only; store-wide delivery rates remain unchanged.</small></div>'
+   : '<small class="muted">Delivery controls locked because payment is '+escapeHtml(o.payment_status)+'. They cannot refund or collect payment.</small>';
+  return '<tr><td>'+escapeHtml(o.order_number||o.id)+details+'</td><td>'+new Date(o.created_at).toLocaleString()+'</td><td>'+money(o.total_ngn)+'</td><td>'+escapeHtml(o.payment_status)+'</td><td><select class="status-select" data-order="'+o.id+'">'+["pending","processing","shipped","delivered","cancelled"].map(st=>'<option value="'+st+'" '+(o.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select>'+controls+'</td></tr>';
  });
- $("ordersTable").innerHTML=table(["Order & details","Date","Total","Payment","Order status"],rows);
+ $("ordersTable").innerHTML=table(["Order & details","Date","Total","Payment","Order status & delivery"],rows);
 }
-$("ordersTable").addEventListener("change",async e=>{const id=e.target.dataset.order;if(!id)return;const next=e.target.value;if(!["pending","processing","shipped","delivered","cancelled"].includes(next)){note("Invalid order status.",true);return}const {error}=await supabase.from("orders").update({status:next}).eq("id",id);if(error)note(error.message,true);else note("Order status updated.")});
+$("ordersTable").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-delivery-action]");if(!button)return;
+ const id=button.dataset.order,action=button.dataset.deliveryAction;
+ const input=$("ordersTable").querySelector('[data-delivery-amount="'+id+'"]');
+ let fee;
+ if(action==="free")fee=0;
+ else if(action==="restore")fee=Number(button.dataset.standard||0);
+ else if(action==="apply"){fee=Number(input?.value);if(!Number.isSafeInteger(fee)||fee<0){note("Enter a valid whole-number delivery fee of ₦0 or more.",true);return}}
+ else return;
+ const {data:order,error:readError}=await supabase.from("orders").select("id,subtotal_ngn,shipping_ngn,shipping_details,payment_status").eq("id",id).maybeSingle();
+ if(readError||!order){note(readError?.message||"Order not found.",true);return}
+ if(!["unpaid","failed"].includes(order.payment_status)){note("Delivery cannot be adjusted after payment has started or completed.",true);return}
+ const current=order.shipping_details||{};
+ const standard=Number(current.standard_delivery_fee_ngn??current.delivery_fee_ngn??order.shipping_ngn??0);
+ const nextDetails={...current,standard_delivery_fee_ngn:standard,delivery_fee_ngn:fee,delivery_fee_override:action!=="restore",delivery_fee_override_note:action==="free"?"Admin waived delivery":action==="apply"?"Admin adjusted delivery":"Normal delivery fee restored"};
+ const {error}=await supabase.from("orders").update({shipping_ngn:fee,total_ngn:Number(order.subtotal_ngn)+fee,shipping_details:nextDetails}).eq("id",id).in("payment_status",["unpaid","failed"]);
+ if(error){note("Delivery update failed: "+error.message,true);return}
+ note(action==="restore"?"Normal delivery fee restored for this order.":"Delivery fee updated for this order.");await loadOrders();
+});
+$("ordersTable").addEventListener("change",async e=>{
+ const id=e.target.dataset.order;if(!id)return;const next=e.target.value;
+ if(!["pending","processing","shipped","delivered","cancelled"].includes(next)){note("Invalid order status.",true);return}
+ const {error}=await supabase.from("orders").update({status:next}).eq("id",id);
+ if(error)note(error.message,true);else note("Order status updated.")
+});
 const loaders={overview:loadOverview,products:loadProducts,customers:loadCustomers,orders:loadOrders};document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==b.dataset.view+"View");$("pageTitle").textContent=b.textContent;note("");await loaders[b.dataset.view]()}));
 $("signOut").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)note(error.message,true);else location.replace("index.html")});
 if(await guard())await loadOverview();
