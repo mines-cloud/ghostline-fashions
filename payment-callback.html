@@ -54,24 +54,38 @@
     }
     if(txRef){
       showReference(txRef);
-      if(status!=="successful"||!transactionId){
-        showState("pending","Payment not yet confirmed","Flutterwave returned a payment that is not marked successful.","Open My Orders shortly to check the latest status. Please do not pay again until you have checked.");
-      }else{
-        try{
-          const {data:{session},error:sessionError}=await supabase.auth.getSession();
-          if(sessionError)throw sessionError;
-          if(!session){
-            showState("pending","Payment submitted","We received your return from Flutterwave, but this browser is not signed in to the account used for the order.","Sign in to that account and open My Orders to check the latest payment status. Please do not pay again until you have checked.");
-          }else{
-            const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:transactionId}});
-            if(error)showState("pending","Confirmation is still processing","We received your return from Flutterwave, but secure verification could not be completed just now.","Open My Orders and refresh the order status shortly. Please do not start another payment while this one is being checked.");
-            else if(data?.paid)showState("success","Payment confirmed","Your payment has been verified and your Ghostline order is marked as paid.","You can follow preparation and delivery progress from My Orders.");
-            else showState("pending","Payment not yet confirmed",data?.message||"Your order has not been marked as paid yet.","Check My Orders again shortly. If the status remains unchanged, contact Ghostline Fashions with the payment reference above. Please do not pay twice.");
+      try{
+        const {data:{session},error:sessionError}=await supabase.auth.getSession();
+        if(sessionError)throw sessionError;
+        if(!session){
+          showState("pending","Payment submitted","We received your return from Flutterwave, but this browser is not signed in to the account used for the order.","Sign in to that account and open My Orders to check the latest payment status. Please do not pay again until you have checked.");
+        }else{
+          const checkOrderPaid=async()=>{
+            const {data:order,error}=await supabase.from("orders").select("payment_status")
+              .eq("payment_reference",txRef).eq("user_id",session.user.id).maybeSingle();
+            if(error)throw error;
+            return order?.payment_status==="paid";
+          };
+          const waitForWebhook=async(attempts=10)=>{
+            for(let attempt=0;attempt<attempts;attempt++){
+              if(await checkOrderPaid())return true;
+              if(attempt<attempts-1)await new Promise(resolve=>setTimeout(resolve,1200));
+            }
+            return false;
+          };
+          let paid=await checkOrderPaid();
+          if(!paid&&/^\\d+$/.test(String(transactionId||""))){
+            const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:String(transactionId)}});
+            if(error)console.warn("Flutterwave return verification will be checked against the order webhook:",error.message);
+            else paid=data?.paid===true;
           }
-        }catch(error){
-          console.error("Ghostline Flutterwave verification could not be completed:",error);
-          showState("pending","Confirmation is still processing","We could not reach the secure payment verification service just now.","Your payment status has not been confirmed on this page. Check My Orders shortly or contact Ghostline Fashions before trying another payment.");
+          if(!paid)paid=await waitForWebhook(10);
+          if(paid)showState("success","Payment confirmed","Your payment has been confirmed and your Ghostline order is marked as paid.","You can follow preparation and delivery progress from My Orders.");
+          else showState("pending","Confirmation is still processing","Flutterwave has returned you to Ghostline. We are still waiting for the secure payment confirmation to reach your order.","Open My Orders and refresh shortly. Please do not pay again while this payment is being checked.");
         }
+      }catch(error){
+        console.error("Ghostline Flutterwave verification could not be completed:",error);
+        showState("pending","Confirmation is still processing","We could not complete the payment-status check just now.","Open My Orders shortly or contact Ghostline Fashions with the payment reference. Please do not try another payment until you have checked.");
       }
     }else if(paystackReference){
       showReference(paystackReference);
