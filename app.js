@@ -87,11 +87,11 @@ authForm.addEventListener("submit", async event => {
     return;
   }
   authMessage.textContent = "You're signed in. Welcome to Ghostline Fashions.";
-  accountButton.textContent = "My account · " + (result.data.user?.email || "Signed in");
+  accountButton.textContent = "My account";
   setTimeout(closeAuth, 1100);
 });
 supabase.auth.onAuthStateChange((_event, session) => {
-  accountButton.textContent = session?.user?.email ? "My account · " + session.user.email : "My account";
+  accountButton.textContent = "My account";
 });
 
 const sampleImages = {
