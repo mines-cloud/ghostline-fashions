@@ -74,7 +74,7 @@
             return false;
           };
           let paid=await checkOrderPaid();
-          if(!paid&&/^\\d+$/.test(String(transactionId||""))){
+          if(!paid&&/^[0-9]+$/.test(String(transactionId||""))){
             const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:String(transactionId)}});
             if(error)console.warn("Flutterwave return verification will be checked against the order webhook:",error.message);
             else paid=data?.paid===true;
