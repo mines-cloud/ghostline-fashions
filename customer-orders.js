@@ -139,6 +139,23 @@ document.getElementById("orderFilters").addEventListener("click", event => {
 });
 
 list.addEventListener("click", async event => {
+  const payButton = event.target.closest("[data-pay-order]");
+  if (payButton) {
+    const orderId = payButton.dataset.payOrder;
+    const feedback = payButton.parentElement.querySelector(".payment-retry-feedback");
+    payButton.disabled = true;
+    payButton.textContent = "Connecting to Flutterwave…";
+    if (feedback) feedback.textContent = "";
+    const { data: payment, error } = await supabase.functions.invoke("flutterwave-initialize", { body: { order_id: orderId } });
+    if (error || !payment?.link) {
+      payButton.disabled = false;
+      payButton.textContent = "Try payment again";
+      if (feedback) feedback.textContent = payment?.error || error?.message || "Flutterwave could not start payment. Your order remains saved.";
+      return;
+    }
+    window.location.assign(payment.link);
+    return;
+  }
   const button = event.target.closest("[data-copy-order]");
   if (!button) return;
   const reference = button.dataset.copyOrder;
