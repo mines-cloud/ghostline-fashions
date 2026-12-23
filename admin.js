@@ -15,7 +15,7 @@ $("productForm").addEventListener("submit",async e=>{e.preventDefault();note("Sa
 $("productsTable").addEventListener("click",async e=>{const edit=e.target.dataset.edit,toggle=e.target.dataset.toggle,del=e.target.dataset.delete;if(edit){const p=products.find(x=>String(x.id)===edit);if(!p)return;editingId=p.id;const f=$("productForm");f.hidden=false;$("productFormTitle").textContent="Edit product";f.elements.name.value=p.name;f.elements.description.value=p.description||"";f.elements.price.value=p.price_ngn;f.elements.stock.value=p.stock_quantity;f.elements.image.value=p.image_url||"";f.elements.gallery_files.value="";f.elements.sizes.value=(p.sizes||[]).join(", ");f.elements.colours.value=(p.colours||[]).join(", ");renderColourImageAssignments(p);f.elements.variant_prices.value=(p.variant_prices||[]).map(v=>v.label+":"+v.price_ngn).join(", ");f.elements.category.value=p.category_id||"";return}if(toggle){const p=products.find(x=>String(x.id)===toggle);const {error}=await supabase.from("products").update({is_active:!p.is_active}).eq("id",p.id);if(error)note(error.message,true);else{note("Product visibility updated.");await loadProducts()}return}if(del&&confirm("Delete this product? This cannot be undone.")){const {error}=await supabase.from("products").delete().eq("id",del);if(error)note(error.message,true);else{note("Product deleted.");await loadProducts();await loadOverview()}}});
 async function loadCustomers(){const {data,error}=await supabase.from("profiles").select("id,full_name,phone,created_at").order("created_at",{ascending:false});if(error){note(error.message,true);return}$("customersTable").innerHTML=table(["Customer","Phone","Joined","Account ID"],data.map(c=>'<tr><td>'+escapeHtml(c.full_name||"—")+'</td><td>'+escapeHtml(c.phone||"—")+'</td><td>'+new Date(c.created_at).toLocaleDateString()+'</td><td><small>'+escapeHtml(c.id)+'</small></td></tr>'))}
 async function loadOrders(){
- const {data:orders,error}=await supabase.from("orders").select("id,order_number,user_id,subtotal_ngn,shipping_ngn,total_ngn,status,payment_status,shipping_details,created_at").order("created_at",{ascending:false});
+ const {data:orders,error}=await supabase.from("orders").select("id,order_number,user_id,subtotal_ngn,shipping_ngn,total_ngn,status,payment_status,payment_reference,shipping_details,created_at").order("created_at",{ascending:false});
  if(error){note(error.message,true);return}
  const ids=orders.map(o=>o.id);
  let items=[];
@@ -26,11 +26,11 @@ async function loadOrders(){
   const itemHtml=orderItems.length?'<ul>'+orderItems.map(i=>'<li>'+escapeHtml(i.product_name)+' — '+escapeHtml(i.selected_size||'—')+' / '+escapeHtml(i.selected_colour||'—')+' × '+Number(i.quantity)+' · '+money(i.unit_price_ngn)+' each</li>').join('')+'</ul>':'<p class="muted">No item details found.</p>';
   const address=[s.address_line1,s.address_line2,s.city,s.state,s.postal_code,s.country].filter(Boolean).map(escapeHtml).join(', ');
   const details='<details class="order-details"><summary>View customer & item details</summary><div class="order-detail-body"><p><strong>Customer:</strong> '+escapeHtml(s.full_name||'—')+'</p><p><strong>Phone:</strong> '+escapeHtml(s.phone||'—')+'</p><p><strong>Email:</strong> '+escapeHtml(s.email||'—')+'</p><p><strong>Delivery address:</strong> '+(address||'—')+'</p><p><strong>Items:</strong></p>'+itemHtml+'<p><strong>Subtotal:</strong> '+money(o.subtotal_ngn)+'<br><strong>Delivery:</strong> '+money(o.shipping_ngn)+'<br><strong>Total:</strong> '+money(o.total_ngn)+'</p></div></details>';
-  const canAdjust=["unpaid","failed"].includes(o.payment_status);
+  const canAdjust=["unpaid","failed"].includes(o.payment_status)&&!o.payment_reference;
   const baseFee=Number(s.standard_delivery_fee_ngn??s.delivery_fee_ngn??o.shipping_ngn??0);
   const controls=canAdjust
    ? '<div class="delivery-adjust"><label>Delivery fee for this order (₦)<input type="number" min="0" step="1" data-delivery-amount="'+o.id+'" value="'+Number(o.shipping_ngn||0)+'"></label><div><button type="button" class="table-action" data-delivery-action="free" data-order="'+o.id+'">Free delivery</button><button type="button" class="table-action" data-delivery-action="apply" data-order="'+o.id+'">Apply amount</button><button type="button" class="table-action" data-delivery-action="restore" data-order="'+o.id+'" data-standard="'+baseFee+'">Restore normal fee</button></div><small class="muted">Changes this order only; store-wide delivery rates remain unchanged.</small></div>'
-   : '<small class="muted">Delivery controls locked because payment is '+escapeHtml(o.payment_status)+'. They cannot refund or collect payment.</small>';
+   : '<small class="muted">Delivery controls locked because payment is '+escapeHtml(o.payment_reference?"a payment reference already exists":o.payment_status)+'. They cannot refund or collect payment.</small>';
   return '<tr><td>'+escapeHtml(o.order_number||o.id)+details+'</td><td>'+new Date(o.created_at).toLocaleString()+'</td><td>'+money(o.total_ngn)+'</td><td>'+escapeHtml(o.payment_status)+'</td><td><select class="status-select" data-order="'+o.id+'">'+["pending","processing","shipped","delivered","cancelled"].map(st=>'<option value="'+st+'" '+(o.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select>'+controls+'</td></tr>';
  });
  $("ordersTable").innerHTML=table(["Order & details","Date","Total","Payment","Order status & delivery"],rows);
@@ -44,9 +44,9 @@ $("ordersTable").addEventListener("click",async e=>{
  else if(action==="restore")fee=Number(button.dataset.standard||0);
  else if(action==="apply"){fee=Number(input?.value);if(!Number.isSafeInteger(fee)||fee<0){note("Enter a valid whole-number delivery fee of ₦0 or more.",true);return}}
  else return;
- const {data:order,error:readError}=await supabase.from("orders").select("id,subtotal_ngn,shipping_ngn,shipping_details,payment_status").eq("id",id).maybeSingle();
+ const {data:order,error:readError}=await supabase.from("orders").select("id,subtotal_ngn,shipping_ngn,shipping_details,payment_status,payment_reference").eq("id",id).maybeSingle();
  if(readError||!order){note(readError?.message||"Order not found.",true);return}
- if(!["unpaid","failed"].includes(order.payment_status)){note("Delivery cannot be adjusted after payment has started or completed.",true);return}
+ if(!["unpaid","failed"].includes(order.payment_status)||order.payment_reference){note("Delivery cannot be adjusted after a payment reference has been created or payment has started.",true);return}
  const current=order.shipping_details||{};
  const standard=Number(current.standard_delivery_fee_ngn??current.delivery_fee_ngn??order.shipping_ngn??0);
  const nextDetails={...current,standard_delivery_fee_ngn:standard,delivery_fee_ngn:fee,delivery_fee_override:action!=="restore",delivery_fee_override_note:action==="free"?"Admin waived delivery":action==="apply"?"Admin adjusted delivery":"Normal delivery fee restored"};
