@@ -23,7 +23,7 @@
   </style>
 </head>
 <body>
-  <main class="payment-result">
+  <main class="payment-result" data-state="checking">
     <p class="eyebrow">GHOSTLINE FASHIONS</p>
     <h1 id="heading">Checking your payment…</h1>
     <p id="message" role="status" aria-live="polite">Please keep this page open while we confirm your payment securely.</p>
@@ -34,61 +34,63 @@
   </main>
   <script type="module">
     import { supabase } from "./supabase.js";
-    const panel = document.querySelector(".payment-result");
-    const heading = document.getElementById("heading");
-    const message = document.getElementById("message");
-    const nextStep = document.getElementById("nextStep");
-    const referenceDetails = document.getElementById("paymentReference");
-    const params = new URLSearchParams(window.location.search);
-    const reference = params.get("reference") || params.get("trxref");
-
-    function showState(state, title, detail, guidance) {
-      panel.dataset.state = state;
-      heading.textContent = title;
-      message.textContent = detail;
-      nextStep.textContent = guidance;
+    const panel=document.querySelector(".payment-result");
+    const heading=document.getElementById("heading");
+    const message=document.getElementById("message");
+    const nextStep=document.getElementById("nextStep");
+    const referenceDetails=document.getElementById("paymentReference");
+    const params=new URLSearchParams(window.location.search);
+    const txRef=params.get("tx_ref");
+    const transactionId=params.get("transaction_id");
+    const status=params.get("status");
+    const paystackReference=params.get("reference")||params.get("trxref");
+    function showState(state,title,detail,guidance){
+      panel.dataset.state=state;heading.textContent=title;message.textContent=detail;nextStep.textContent=guidance;
     }
-
-    if (reference) {
-      referenceDetails.hidden = false;
-      referenceDetails.innerHTML = "Payment reference: <strong></strong>";
-      referenceDetails.querySelector("strong").textContent = reference;
+    function showReference(value){
+      if(!value)return;
+      referenceDetails.hidden=false;
+      referenceDetails.textContent="Payment reference: "+value;
     }
-
-    if (!reference) {
-      showState("error", "Payment status unavailable",
-        "We could not find a payment reference in your return from Paystack.",
-        "Please open My Orders or contact Ghostline Fashions before attempting another payment.");
-    } else {
-      try {
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) throw sessionError;
-        if (!session) {
-          showState("pending", "Payment submitted",
-            "We received your return from Paystack, but this browser is not signed in to the account used for the order.",
-            "Sign in to that account and open My Orders to check the latest payment status. Please do not pay again until you have checked.");
-        } else {
-          const { data, error } = await supabase.functions.invoke("paystack-verify", { body: { reference } });
-          if (error) {
-            showState("pending", "Confirmation is still processing",
-              "Your return from Paystack was received, but we could not complete the verification just now.",
-              "Open My Orders and refresh the order status shortly. Please do not start another payment while this one is being checked.");
-          } else if (data?.paid) {
-            showState("success", "Payment confirmed",
-              "Your payment has been verified and your Ghostline order is marked as paid.",
-              "You can follow preparation and delivery progress from My Orders.");
-          } else {
-            showState("pending", "Payment not yet confirmed",
-              data?.message || "Your order has not been marked as paid yet.",
-              "Check My Orders again shortly. If the status remains unchanged, contact Ghostline Fashions with the payment reference above. Please do not pay twice.");
+    if(txRef){
+      showReference(txRef);
+      if(status!=="successful"||!transactionId){
+        showState("pending","Payment not yet confirmed","Flutterwave returned a payment that is not marked successful.","Open My Orders shortly to check the latest status. Please do not pay again until you have checked.");
+      }else{
+        try{
+          const {data:{session},error:sessionError}=await supabase.auth.getSession();
+          if(sessionError)throw sessionError;
+          if(!session){
+            showState("pending","Payment submitted","We received your return from Flutterwave, but this browser is not signed in to the account used for the order.","Sign in to that account and open My Orders to check the latest payment status. Please do not pay again until you have checked.");
+          }else{
+            const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:transactionId}});
+            if(error)showState("pending","Confirmation is still processing","We received your return from Flutterwave, but secure verification could not be completed just now.","Open My Orders and refresh the order status shortly. Please do not start another payment while this one is being checked.");
+            else if(data?.paid)showState("success","Payment confirmed","Your payment has been verified and your Ghostline order is marked as paid.","You can follow preparation and delivery progress from My Orders.");
+            else showState("pending","Payment not yet confirmed",data?.message||"Your order has not been marked as paid yet.","Check My Orders again shortly. If the status remains unchanged, contact Ghostline Fashions with the payment reference above. Please do not pay twice.");
           }
+        }catch(error){
+          console.error("Ghostline Flutterwave verification could not be completed:",error);
+          showState("pending","Confirmation is still processing","We could not reach the secure payment verification service just now.","Your payment status has not been confirmed on this page. Check My Orders shortly or contact Ghostline Fashions before trying another payment.");
         }
-      } catch (error) {
-        console.error("Ghostline payment confirmation could not be completed:", error);
-        showState("pending", "Confirmation is still processing",
-          "We could not reach the secure payment verification service just now.",
-          "Your payment status has not been confirmed on this page. Check My Orders shortly or contact Ghostline Fashions before trying another payment.");
       }
+    }else if(paystackReference){
+      showReference(paystackReference);
+      try{
+        const {data:{session},error:sessionError}=await supabase.auth.getSession();
+        if(sessionError)throw sessionError;
+        if(!session)showState("pending","Payment submitted","We received your return from Paystack, but this browser is not signed in to the account used for the order.","Sign in to that account and open My Orders to check the latest payment status. Please do not pay again until you have checked.");
+        else{
+          const {data,error}=await supabase.functions.invoke("paystack-verify",{body:{reference:paystackReference}});
+          if(error)showState("pending","Confirmation is still processing","We received your return from Paystack, but secure verification could not be completed just now.","Open My Orders and refresh the order status shortly. Please do not start another payment while this one is being checked.");
+          else if(data?.paid)showState("success","Payment confirmed","Your Paystack payment has been verified and your Ghostline order is marked as paid.","You can follow preparation and delivery progress from My Orders.");
+          else showState("pending","Payment not yet confirmed",data?.message||"Your order has not been marked as paid yet.","Check My Orders again shortly. If the status remains unchanged, contact Ghostline Fashions with the payment reference above. Please do not pay twice.");
+        }
+      }catch(error){
+        console.error("Ghostline Paystack verification could not be completed:",error);
+        showState("pending","Confirmation is still processing","We could not reach the secure payment verification service just now.","Your payment status has not been confirmed on this page. Check My Orders shortly or contact Ghostline Fashions before trying another payment.");
+      }
+    }else{
+      showState("error","Payment status unavailable","We could not find a payment reference in your return from the payment provider.","Please open My Orders or contact Ghostline Fashions before attempting another payment.");
     }
   </script>
 </body>
