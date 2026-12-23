@@ -210,12 +210,13 @@ function renderCheckoutSummary(stateValue=""){
   const summary=document.getElementById("checkoutSummary");
   const subtotal=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||0),0);
   const country=document.getElementById("checkoutForm").elements.country.value.trim().toLowerCase();
-  const fee=country==="nigeria" ? getDeliveryFee(stateValue) : null;
-  const deliveryText=fee===null
-    ? "Enter a valid Nigerian state or FCT"
-    : money(fee);
+  const hasChargeableProduct=cart.some(item=>item.slug!=="stylish-fashion-hair-scrunchie-1798040241702" && item.name!=="Stylish Fashion Hair Scrunchie");
+  const standardFee=country==="nigeria" ? getDeliveryFee(stateValue) : null;
+  const fee=standardFee===null ? null : (hasChargeableProduct ? standardFee : 0);
+  const deliveryText=fee===null ? "Enter a valid Nigerian state or FCT" : (fee===0 ? "Free" : money(fee));
   const totalText=fee===null ? "Calculated after state" : money(subtotal+fee);
-  summary.innerHTML=`<div class="checkout-summary-heading"><h3>Order summary</h3><span>${cart.reduce((n,item)=>n+Number(item.quantity||0),0)} ${cart.reduce((n,item)=>n+Number(item.quantity||0),0)===1?"item":"items"}</span></div><div class="checkout-items">${cart.map(item=>`<div class="checkout-line"><div class="checkout-item-copy"><strong>${item.name}</strong><span>${[item.size,item.colour].filter(Boolean).join(" · ")||"Standard option"} · Qty ${item.quantity}</span></div><strong class="checkout-item-price">${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}</div><div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="checkout-total"><span>Delivery${fee===null?"":" · "+String(stateValue).trim()}</span><strong>${deliveryText}</strong></div><div class="checkout-total checkout-grand-total"><span>Total to pay</span><strong>${totalText}</strong></div><small class="checkout-delivery-note">Your delivery fee is based on your Nigerian state or FCT. It is added to your items subtotal and included in your selected payment method.</small>`;
+  const deliveryNote=fee===0 ? "Free delivery applies to the Stylish Fashion Hair Scrunchie." : "The scrunchie itself is delivery-free; other products in the bag retain normal state-based delivery charges.";
+  summary.innerHTML=`<div class="checkout-summary-heading"><h3>Order summary</h3><span>${cart.reduce((n,item)=>n+Number(item.quantity||0),0)} ${cart.reduce((n,item)=>n+Number(item.quantity||0),0)===1?"item":"items"}</span></div><div class="checkout-items">${cart.map(item=>`<div class="checkout-line"><div class="checkout-item-copy"><strong>${item.name}</strong><span>${[item.size,item.colour].filter(Boolean).join(" · ")||"Standard option"} · Qty ${item.quantity}</span></div><strong class="checkout-item-price">${money(Number(item.price||0)*Number(item.quantity||0))}</strong></div>`).join("")}</div><div class="checkout-total"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="checkout-total"><span>Delivery${fee===null?"":" · "+String(stateValue).trim()}</span><strong>${deliveryText}</strong></div><div class="checkout-total checkout-grand-total"><span>Total to pay</span><strong>${totalText}</strong></div><small class="checkout-delivery-note">${deliveryNote}</small>`;
 }
 let checkoutReturnFocus = null;
 async function openCheckout(){
