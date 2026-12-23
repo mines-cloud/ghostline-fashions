@@ -13,3 +13,9 @@
   .form-actions{flex-wrap:wrap}
   .form-actions button{flex:1 1 120px}
 }
+
+.delivery-adjust{margin-top:10px;padding:10px;background:var(--cream);border:1px solid var(--line);min-width:210px}
+.delivery-adjust label{display:block;font-size:11px;color:var(--muted)}
+.delivery-adjust input{display:block;width:100%;box-sizing:border-box;margin:5px 0 8px;padding:8px;border:1px solid var(--line);background:#fff}
+.delivery-adjust .table-action{margin:0 8px 5px 0}
+.delivery-adjust small{display:block;line-height:1.5}
