@@ -66,20 +66,26 @@
             if(error)throw error;
             return order?.payment_status==="paid";
           };
-          const waitForWebhook=async(attempts=10)=>{
+          const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          const waitForWebhook=async(attempts=60)=>{
             for(let attempt=0;attempt<attempts;attempt++){
               if(await checkOrderPaid())return true;
-              if(attempt<attempts-1)await new Promise(resolve=>setTimeout(resolve,1200));
+              if(attempt<attempts-1)await pause(2000);
             }
             return false;
           };
           let paid=await checkOrderPaid();
           if(!paid&&/^[0-9]+$/.test(String(transactionId||""))){
-            const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:String(transactionId)}});
-            if(error)console.warn("Flutterwave return verification will be checked against the order webhook:",error.message);
-            else paid=data?.paid===true;
+            // Flutterwave can take a little while to expose the final transaction state.
+            // Retry secure server-side verification; never trust the browser redirect alone.
+            for(let attempt=0;attempt<4&&!paid;attempt++){
+              const {data,error}=await supabase.functions.invoke("flutterwave-verify",{body:{tx_ref:txRef,transaction_id:String(transactionId)}});
+              if(error)console.warn("Flutterwave return verification will be retried or checked against the order webhook:",error.message);
+              else paid=data?.paid===true;
+              if(!paid&&attempt<3)await pause(2500);
+            }
           }
-          if(!paid)paid=await waitForWebhook(10);
+          if(!paid)paid=await waitForWebhook(60);
           if(paid)showState("success","Payment confirmed","Your payment has been confirmed and your Ghostline order is marked as paid.","You can follow preparation and delivery progress from My Orders.");
           else showState("pending","Confirmation is still processing","Flutterwave has returned you to Ghostline. We are still waiting for the secure payment confirmation to reach your order.","Open My Orders and refresh shortly. Please do not pay again while this payment is being checked.");
         }
